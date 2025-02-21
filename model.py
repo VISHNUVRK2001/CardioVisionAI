@@ -12,11 +12,14 @@ class AngiogramAnalyzer:
     AngiogramAnalyzer: AI-powered medical imaging analysis system for angiograms
     using Vision Transformers (ViT) architecture.
 
-    Key Components:
-    1. Image Preprocessing: Resizes and normalizes images for ViT input
-    2. ViT Model: Pretrained Vision Transformer for feature extraction
-    3. Classification Head: Custom layer for blockage detection
-    4. Severity Assessment: Multi-class classification for blockage severity
+    The system can work in two modes:
+    1. Demo Mode (current): Uses mock results for testing UI and system flow
+    2. Production Mode: Uses a fine-tuned ViT model for real analysis
+
+    To use a fine-tuned model:
+    1. Train ViT on angiogram dataset (recommended 10,000+ images)
+    2. Save the model weights to 'models/best.pt'
+    3. Set DEMO_MODE=False in environment variables
     """
 
     def __init__(self):
@@ -32,8 +35,51 @@ class AngiogramAnalyzer:
                                std=[0.229, 0.224, 0.225])
         ])
 
-        # Model would be loaded here in production
-        # self.model = ViTForImageClassification.from_pretrained('path_to_finetuned_model')
+        # For production, load fine-tuned model:
+        # self.model = ViTForImageClassification.from_pretrained('models/best.pt')
+        # self.model.to(self.device)
+        # self.model.eval()
+
+        # Training Configuration (for reference):
+        """
+        To train the model:
+        1. Prepare Dataset:
+           - Angiogram images (10,000+ recommended)
+           - Labels for blockage locations and severity
+           - Split into train/validation sets
+
+        2. Training Parameters:
+           - Batch size: 32
+           - Learning rate: 2e-5
+           - Epochs: 50
+           - Optimizer: AdamW
+           - Loss: CrossEntropyLoss
+
+        3. Example training code:
+           ```python
+           from transformers import TrainingArguments, Trainer
+
+           training_args = TrainingArguments(
+               output_dir="./results",
+               num_train_epochs=50,
+               per_device_train_batch_size=32,
+               per_device_eval_batch_size=32,
+               learning_rate=2e-5,
+               weight_decay=0.01,
+               logging_dir="./logs",
+           )
+
+           trainer = Trainer(
+               model=model,
+               args=training_args,
+               train_dataset=train_dataset,
+               eval_dataset=val_dataset
+           )
+
+           trainer.train()
+           trainer.save_model("models/best.pt")
+           ```
+        """
 
         # Simulated model response for demo
         self.mock_results = {
@@ -61,51 +107,53 @@ class AngiogramAnalyzer:
             image_tensor = self.transform(image)
             # Add batch dimension
             image_tensor = image_tensor.unsqueeze(0)
-            return image_tensor
+            return image_tensor.to(self.device)
         except Exception as e:
             logging.error(f"Error in image preprocessing: {str(e)}")
             raise
 
     def analyze_image(self, image_data):
         """
-        Analyzes angiogram images for arterial blockages:
-        1. Loads and preprocesses the image
-        2. Passes through ViT model
-        3. Generates blockage detection and severity assessment
-        4. Provides medical recommendations
+        Analyzes angiogram images for arterial blockages.
+        Currently in demo mode using mock results.
 
-        Args:
-            image_data (bytes): Raw image data
-
-        Returns:
-            dict: Analysis results including:
-                - blockage_detected (bool)
-                - confidence (float)
-                - severity (str)
-                - locations (list)
-                - recommendations (list)
+        For production:
+        1. Load and preprocess image
+        2. Pass through fine-tuned ViT model
+        3. Process model outputs
+        4. Generate detailed analysis
         """
         try:
             # Convert bytes to PIL Image
             image = Image.open(io.BytesIO(image_data)).convert('RGB')
             logging.info("Image loaded and converted to RGB")
 
-            # In production, we would:
-            # 1. Preprocess the image
-            # image_tensor = self.preprocess_image(image)
-            # 
-            # 2. Move to appropriate device
-            # image_tensor = image_tensor.to(self.device)
-            #
-            # 3. Get model predictions
-            # with torch.no_grad():
-            #     outputs = self.model(image_tensor)
-            #
-            # 4. Process outputs
-            # predictions = outputs.logits.softmax(dim=-1)
-            # confidence = predictions.max().item()
-            #
-            # 5. Generate detailed analysis
+            # Production code (commented out):
+            """
+            # 1. Preprocess image
+            image_tensor = self.preprocess_image(image)
+
+            # 2. Get model predictions
+            with torch.no_grad():
+                outputs = self.model(image_tensor)
+
+            # 3. Process outputs
+            predictions = outputs.logits.softmax(dim=-1)
+            confidence = predictions.max().item()
+
+            # 4. Generate analysis
+            blockage_score = predictions[0][1].item()  # Assuming binary classification
+            severity = self.get_severity_classification(blockage_score)
+            recommendations = self.generate_recommendations(severity)
+
+            return {
+                'blockage_detected': blockage_score > 0.5,
+                'confidence': confidence,
+                'severity': severity,
+                'locations': self._detect_locations(outputs.hidden_states),
+                'recommendations': recommendations
+            }
+            """
 
             # For demo, return mock results
             logging.info("Analysis completed successfully")
@@ -154,3 +202,18 @@ class AngiogramAnalyzer:
             ]
         }
         return recommendations.get(severity, [])
+
+    def _detect_locations(self, hidden_states):
+        """
+        In production, this would analyze the model's attention
+        maps to identify specific blockage locations in the
+        coronary arteries.
+        """
+        # Example arterial locations
+        locations = [
+            "Left anterior descending artery",
+            "Right coronary artery",
+            "Left circumflex artery"
+        ]
+        # In production, would use attention weights to determine locations
+        return [locations[0]]  # Mock result
