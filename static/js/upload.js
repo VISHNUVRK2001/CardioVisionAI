@@ -29,27 +29,59 @@ document.addEventListener('DOMContentLoaded', function() {
     const hospitalRecommendations = document.getElementById('hospital-recommendations');
     const hospitalList = document.getElementById('hospital-list');
 
-    // Sample hospital data (in real app, this would come from an API)
+    // Geolocation state
+    let userLocation = null;
+
+    // Request geolocation permission
+    if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                userLocation = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                };
+                console.log("Location accessed:", userLocation);
+            },
+            (error) => {
+                console.log("Error accessing location:", error);
+            }
+        );
+    }
+
+    // Sample hospital data with coordinates (in real app, this would come from an API)
     const hospitals = [
         {
             name: "City General Hospital",
-            distance: "2.5 miles",
+            coordinates: { lat: 40.7128, lng: -74.0060 }, // New York coordinates
             specialty: "Cardiology Center",
             phone: "(555) 123-4567"
         },
         {
             name: "Heart & Vascular Institute",
-            distance: "3.8 miles",
+            coordinates: { lat: 40.7589, lng: -73.9851 }, // Nearby location
             specialty: "Interventional Cardiology",
             phone: "(555) 234-5678"
         },
         {
             name: "Medical Center West",
-            distance: "5.2 miles",
+            coordinates: { lat: 40.7549, lng: -73.9840 }, // Another nearby location
             specialty: "Cardiac Care Unit",
             phone: "(555) 345-6789"
         }
     ];
+
+    // Calculate distance between two points using Haversine formula
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371; // Earth's radius in km
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        const distance = R * c;
+        return distance;
+    }
 
     // Drag and drop handlers
     uploadZone.addEventListener('dragover', (e) => {
@@ -98,11 +130,31 @@ document.addEventListener('DOMContentLoaded', function() {
     function showHospitals(confidence) {
         hospitalList.innerHTML = '';
         if (confidence > 0.7) { // Show hospitals for high confidence results
-            hospitals.forEach(hospital => {
+            let sortedHospitals = [...hospitals];
+
+            if (userLocation) {
+                // Sort hospitals by distance if we have user's location
+                sortedHospitals.forEach(hospital => {
+                    hospital.distance = calculateDistance(
+                        userLocation.lat,
+                        userLocation.lng,
+                        hospital.coordinates.lat,
+                        hospital.coordinates.lng
+                    );
+                });
+
+                sortedHospitals.sort((a, b) => a.distance - b.distance);
+            }
+
+            sortedHospitals.forEach(hospital => {
+                const distanceText = hospital.distance 
+                    ? `${hospital.distance.toFixed(1)} km`
+                    : "Distance unavailable";
+
                 hospitalList.innerHTML += `
                     <div class="hospital-card card p-3 mb-2">
                         <h6 class="mb-1">${hospital.name}</h6>
-                        <p class="mb-1 text-muted small">${hospital.distance} - ${hospital.specialty}</p>
+                        <p class="mb-1 text-muted small">${distanceText} - ${hospital.specialty}</p>
                         <p class="mb-0 small">
                             <i class="bi bi-telephone"></i> ${hospital.phone}
                         </p>
