@@ -24,33 +24,15 @@ CardioVision AI is an advanced medical imaging system that uses Vision Transform
    - Confidence scoring system
    - Blockage detection and severity classification
 
-### 🔄 Data Flow
-
-1. **Image Upload**
-   - User uploads angiogram image
-   - Frontend validates format and size
-   - Image sent to Flask backend
-
-2. **Processing**
-   - Backend preprocesses image for ViT model
-   - Model analyzes and detects blockages
-   - Confidence scores calculated
-   - Results formatted with recommendations
-
-3. **Results Display**
-   - Analysis results shown with confidence levels
-   - Severity classification displayed
-   - Medical recommendations provided
-   - Nearby hospitals suggested based on location
-
-## 🚀 Installation Guide
+## 🚀 Local Installation Guide
 
 ### Prerequisites
 - Python 3.11+
-- Node.js 18+ (for development)
-- GPU recommended but not required
+- Git
+- Web browser with JavaScript enabled
+- Internet connection (for initial setup)
 
-### Setup Steps
+### Step-by-Step Installation
 
 1. **Clone the Repository**
    ```bash
@@ -58,20 +40,40 @@ CardioVision AI is an advanced medical imaging system that uses Vision Transform
    cd cardio-vision-ai
    ```
 
-2. **Install Python Dependencies**
+2. **Setup Python Environment**
    ```bash
-   pip install -r requirements.txt
+   # Create and activate virtual environment
+   python -m venv venv
+
+   # On Windows
+   .\venv\Scripts\activate
+
+   # On macOS/Linux
+   source venv/bin/activate
    ```
 
-3. **Environment Variables**
-   Create a `.env` file with:
+3. **Install Dependencies**
+   ```bash
+   # Install required packages
+   pip install torch torchvision transformers flask pillow numpy flask-sqlalchemy email-validator gunicorn psycopg2-binary
+   ```
+
+4. **Environment Setup**
+   Create a `.env` file in the project root:
    ```
    FLASK_APP=app.py
    FLASK_ENV=development
-   SESSION_SECRET=your-secret-key
+   SESSION_SECRET=your-secret-key-here
    ```
 
-4. **Running the Application**
+5. **Verify Local Assets**
+   The project includes locally stored SVG images in `static/img/`:
+   - logo.svg: Application logo
+   - hero-illustration.svg: Hero section illustration
+   - scan-visualization.svg: Angiogram visualization
+   - ai-analysis.svg: AI processing visualization
+
+6. **Running the Application**
    ```bash
    python main.py
    ```
@@ -80,7 +82,6 @@ CardioVision AI is an advanced medical imaging system that uses Vision Transform
 ## 🔧 Technical Details
 
 ### Model Architecture
-
 The system uses a Vision Transformer (ViT) model fine-tuned for angiogram analysis:
 - Input: 224x224 RGB images
 - Patch size: 16x16
@@ -89,7 +90,6 @@ The system uses a Vision Transformer (ViT) model fine-tuned for angiogram analys
 - Hidden size: 768
 
 ### Processing Pipeline
-
 1. **Image Preprocessing**
    ```python
    transforms.Compose([
@@ -107,56 +107,49 @@ The system uses a Vision Transformer (ViT) model fine-tuned for angiogram analys
    - Severity classification
    - Confidence score calculation
 
-3. **Result Generation**
-   - Location identification
-   - Severity assessment
-   - Medical recommendations
-   - Hospital suggestions based on geolocation
+## 🔍 Troubleshooting Guide
 
-### Frontend Components
+### Common Issues and Solutions
 
-1. **User Interface**
-   - Responsive Bootstrap layout
-   - Dark theme optimization
-   - Interactive elements
-   - Smooth animations
+1. **Package Installation Errors**
+   - Issue: `torch` or `transformers` installation fails
+   - Solution: Try installing with specific versions:
+     ```bash
+     pip install torch==2.1.0 torchvision==0.16.0
+     pip install transformers==4.36.0
+     ```
 
-2. **JavaScript Features**
-   - Drag-and-drop upload
-   - Real-time preview
-   - Progress indicators
-   - Dynamic content loading
-   - Geolocation integration
+2. **Model Loading Issues**
+   - Issue: ViT model fails to initialize
+   - Solution: Check internet connection for initial model download
+   - Note: The demo version uses mock results for testing
 
-### Backend API Endpoints
+3. **Flask Server Problems**
+   - Issue: "Address already in use"
+   - Solution: Check if another process is using port 5000
+   - Alternative: Change the port in main.py
 
-1. **POST /predict**
-   - Accepts angiogram images
-   - Returns analysis results
-   - Includes confidence scores
-   - Provides recommendations
+4. **Image Processing Errors**
+   - Issue: Image upload fails
+   - Solution: 
+     - Verify image format (JPG/PNG supported)
+     - Check file size (max 10MB)
+     - Ensure proper file permissions
 
-2. **GET /health**
-   - System health check
-   - API status monitoring
+5. **Location Services**
+   - Issue: Hospital recommendations not showing
+   - Solution: 
+     - Allow location access in browser
+     - Check browser console for geolocation errors
 
-## 📊 Performance Metrics
-
-- Image processing time: ≤2s (GPU), ≤5s (CPU)
-- Confidence threshold: ≥90%
-- Supported image formats: JPG, PNG
-- Max image size: 10MB
-
-## 🔐 Security Features
-
-- Secure file validation
-- Input sanitization
-- Error handling
-- Session management
-- Rate limiting
+### Additional Support
+For issues not covered here:
+1. Check the Flask debug logs
+2. Verify all dependencies are installed correctly
+3. Ensure Python version compatibility (3.11+)
+4. Check browser console for frontend errors
 
 ## 📱 Future Enhancements
-
 - Multiple model support
 - Enhanced visualization
 - Advanced medical recommendations
