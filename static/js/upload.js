@@ -1,4 +1,20 @@
 document.addEventListener('DOMContentLoaded', function() {
+    // Loading screen
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const contentSections = document.querySelectorAll('.content-section');
+
+    // Simulate loading time
+    setTimeout(() => {
+        loadingOverlay.classList.add('fade-out');
+        // Animate content sections
+        contentSections.forEach((section, index) => {
+            setTimeout(() => {
+                section.classList.add('visible');
+            }, index * 200);
+        });
+    }, 2000);
+
+    // Existing elements
     const uploadZone = document.getElementById('upload-zone');
     const fileInput = document.getElementById('file-input');
     const previewContainer = document.getElementById('preview-container');
@@ -10,6 +26,30 @@ document.addEventListener('DOMContentLoaded', function() {
     const confidenceBar = document.getElementById('confidence-bar');
     const detectedIssues = document.getElementById('detected-issues');
     const recommendations = document.getElementById('recommendations');
+    const hospitalRecommendations = document.getElementById('hospital-recommendations');
+    const hospitalList = document.getElementById('hospital-list');
+
+    // Sample hospital data (in real app, this would come from an API)
+    const hospitals = [
+        {
+            name: "City General Hospital",
+            distance: "2.5 miles",
+            specialty: "Cardiology Center",
+            phone: "(555) 123-4567"
+        },
+        {
+            name: "Heart & Vascular Institute",
+            distance: "3.8 miles",
+            specialty: "Interventional Cardiology",
+            phone: "(555) 234-5678"
+        },
+        {
+            name: "Medical Center West",
+            distance: "5.2 miles",
+            specialty: "Cardiac Care Unit",
+            phone: "(555) 345-6789"
+        }
+    ];
 
     // Drag and drop handlers
     uploadZone.addEventListener('dragover', (e) => {
@@ -50,8 +90,26 @@ document.addEventListener('DOMContentLoaded', function() {
             uploadZone.classList.add('d-none');
             resultsDiv.classList.add('d-none');
             errorMessage.classList.add('d-none');
+            hospitalRecommendations.classList.add('d-none');
         };
         reader.readAsDataURL(file);
+    }
+
+    function showHospitals(confidence) {
+        hospitalList.innerHTML = '';
+        if (confidence > 0.7) { // Show hospitals for high confidence results
+            hospitals.forEach(hospital => {
+                hospitalList.innerHTML += `
+                    <div class="hospital-card card p-3 mb-2">
+                        <h6 class="mb-1">${hospital.name}</h6>
+                        <p class="mb-1 text-muted small">${hospital.distance} - ${hospital.specialty}</p>
+                        <p class="mb-0 small">
+                            <i class="bi bi-telephone"></i> ${hospital.phone}
+                        </p>
+                    </div>`;
+            });
+            hospitalRecommendations.classList.remove('d-none');
+        }
     }
 
     async function analyzeImage() {
@@ -62,6 +120,7 @@ document.addEventListener('DOMContentLoaded', function() {
             loadingDiv.classList.remove('d-none');
             resultsDiv.classList.add('d-none');
             errorMessage.classList.add('d-none');
+            hospitalRecommendations.classList.add('d-none');
 
             const response = await fetch('/predict', {
                 method: 'POST',
@@ -107,6 +166,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
+        showHospitals(result.confidence);
         resultsDiv.classList.remove('d-none');
     }
 
@@ -115,5 +175,16 @@ document.addEventListener('DOMContentLoaded', function() {
         errorMessage.classList.remove('d-none');
         loadingDiv.classList.add('d-none');
         resultsDiv.classList.add('d-none');
+        hospitalRecommendations.classList.add('d-none');
     }
+
+    // Smooth scroll for navigation
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
 });
