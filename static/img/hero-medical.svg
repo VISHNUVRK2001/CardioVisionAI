@@ -1,0 +1,36 @@
+<svg width="600" height="400" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+    <style>
+        .heart { fill: #dc3545; }
+        .wave { fill: none; stroke: #0dcaf0; }
+        .tech { fill: #0d6efd; }
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+        .animate-pulse { animation: pulse 2s infinite; }
+    </style>
+    
+    <!-- Main Heart -->
+    <g transform="translate(250, 150)" class="animate-pulse">
+        <path class="heart" d="M0 30 C-20-20 -80-20 -80 30 C-80 80 0 110 0 110 C0 110 80 80 80 30 C80-20 20-20 0 30Z"/>
+    </g>
+    
+    <!-- ECG Wave -->
+    <path class="wave" stroke-width="3" d="M100,200 L150,200 L175,150 L200,250 L225,150 L250,200 L300,200">
+        <animate attributeName="stroke-dasharray" from="500" to="0" dur="3s" repeatCount="indefinite"/>
+    </path>
+    
+    <!-- Tech Elements -->
+    <g transform="translate(400, 200)">
+        <circle class="tech" r="30" opacity="0.2"/>
+        <circle class="tech" r="20" opacity="0.4"/>
+        <circle class="tech" r="10" opacity="0.6"/>
+    </g>
+    
+    <!-- Data Points -->
+    <g transform="translate(100, 100)">
+        <circle class="tech" r="5" opacity="0.8"/>
+        <line class="wave" x1="0" y1="0" x2="50" y2="50" stroke-width="2"/>
+    </g>
+</svg>
