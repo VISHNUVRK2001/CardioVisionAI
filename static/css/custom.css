@@ -1,0 +1,34 @@
+.upload-zone {
+    border: 2px dashed var(--bs-secondary);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.upload-zone:hover {
+    border-color: var(--bs-primary);
+    background-color: rgba(var(--bs-primary-rgb), 0.1);
+}
+
+.upload-zone.drag-over {
+    border-color: var(--bs-primary);
+    background-color: rgba(var(--bs-primary-rgb), 0.1);
+}
+
+.progress {
+    height: 25px;
+}
+
+.progress-bar {
+    line-height: 25px;
+    font-size: 14px;
+}
+
+.list-group-item {
+    background-color: transparent;
+    border-color: var(--bs-border-color);
+}
+
+.list-group-item i {
+    margin-right: 10px;
+}
