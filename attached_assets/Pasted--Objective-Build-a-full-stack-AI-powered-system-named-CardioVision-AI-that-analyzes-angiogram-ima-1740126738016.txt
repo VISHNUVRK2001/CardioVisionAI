@@ -1,0 +1,84 @@
+💡 Objective:
+Build a full-stack AI-powered system named CardioVision AI that analyzes angiogram images to detect arterial blockages and provides medical recommendations. The system should have an AI-powered backend (Flask + PyTorch + ViT) and a modern frontend (React + Vite + Tailwind), ensuring seamless user interaction and accurate medical analysis.
+
+🛠️ System Requirements:
+🚀 Frontend (React + Vite + Tailwind)
+
+A modern, intuitive UI for image uploads & result display.
+Drag & Drop file upload with preview and validation.
+A responsive design with smooth animations.
+Real-time loading indicators when analyzing images.
+Display detection confidence & medical recommendations.
+Error handling for invalid uploads.
+🖥️ Backend (Flask + PyTorch + ViT Transformer)
+
+A Flask API to process uploaded images.
+Load Vision Transformer (ViT) model fine-tuned for angiogram analysis.
+Perform blockage detection & severity classification.
+Generate medical recommendations based on AI results.
+Handle errors, missing files, and API failures gracefully.
+📡 API Endpoints
+
+POST /predict → Accepts an image & returns blockage analysis.
+GET /health → Check API status.
+💾 Model & Data Handling
+
+Use best.pt (fine-tuned ViT model) for accurate predictions.
+Ensure cross-platform compatibility (Windows, Linux, Colab).
+Support both CPU & GPU acceleration for faster inference.
+🔗 Full Integration
+
+Seamless frontend-backend connection using fetch API.
+Real-time result updates after image analysis.
+Host API on localhost (http://127.0.0.1:5000).
+📌 Features & User Journey
+✅ Step 1: User uploads an angiogram image in the frontend.
+✅ Step 2: The image is sent to the Flask API for analysis.
+✅ Step 3: AI detects blockage areas & predicts severity.
+✅ Step 4: System displays confidence level & medical recommendations.
+✅ Step 5: If an error occurs, user sees an alert with guidance.
+
+⚙️ System Setup & Execution Steps
+📌 1️⃣ Install Backend Dependencies
+
+bash
+Copy
+Edit
+cd backend
+python -m venv venv
+venv\Scripts\activate  # (For Windows)
+pip install -r requirements.txt
+📌 2️⃣ Run Flask Backend
+
+bash
+Copy
+Edit
+python app.py  # Runs on http://127.0.0.1:5000
+📌 3️⃣ Install Frontend Dependencies
+
+bash
+Copy
+Edit
+cd frontend
+npm install
+npm run dev  # Runs on http://localhost:5173
+📌 4️⃣ Upload an Image & Get Predictions
+
+Open the frontend UI in the browser.
+Upload an angiogram image → Backend analyzes it.
+View blockage details, severity, and medical advice.
+🔗 Technologies Used
+✅ Frontend: React, Vite, Tailwind CSS
+✅ Backend: Flask, PyTorch, Transformers (ViT)
+✅ AI Model: Vision Transformer (ViT)
+✅ API Integration: Fetch API (Frontend ↔ Backend)
+
+🎯 Expected Output & Performance
+✔ Accurate blockage detection (≥90% confidence level)
+✔ Fast inference (≤2 sec on GPU, ≤5 sec on CPU)
+✔ Smooth user experience with minimal latency
+✔ Error-free execution with complete logging
+
+🔹 Final Goal:
+A powerful, AI-integrated system that effortlessly detects arterial blockages, provides real-time analysis, and offers life-saving medical insights. 🚀
+
