@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Simulate loading time
     setTimeout(() => {
         loadingOverlay.classList.add('fade-out');
-        // Animate content sections
         contentSections.forEach((section, index) => {
             setTimeout(() => {
                 section.classList.add('visible');
@@ -14,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }, 2000);
 
-    // Existing elements
+    // Elements
     const uploadZone = document.getElementById('upload-zone');
     const fileInput = document.getElementById('file-input');
     const previewContainer = document.getElementById('preview-container');
@@ -28,59 +27,112 @@ document.addEventListener('DOMContentLoaded', function() {
     const recommendations = document.getElementById('recommendations');
     const hospitalRecommendations = document.getElementById('hospital-recommendations');
     const hospitalList = document.getElementById('hospital-list');
+    const secondaryAnalysis = document.getElementById('secondary-analysis');
+    const detailedMetrics = document.getElementById('detailed-metrics');
 
-    // Geolocation state
+    // Initialize location services immediately
     let userLocation = null;
 
-    // Request geolocation permission
-    if ("geolocation" in navigator) {
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                userLocation = {
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude
-                };
-                console.log("Location accessed:", userLocation);
-            },
-            (error) => {
-                console.log("Error accessing location:", error);
-            }
-        );
+    function requestLocationPermission() {
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    userLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    console.log("Location accessed:", userLocation);
+                    // Immediately fetch nearby hospitals if we have results
+                    if (!resultsDiv.classList.contains('d-none')) {
+                        updateHospitalRecommendations();
+                    }
+                },
+                (error) => {
+                    console.error("Error accessing location:", error);
+                    showError('Please enable location services for hospital recommendations');
+                }
+            );
+        }
     }
 
-    // Sample hospital data with coordinates (in real app, this would come from an API)
+    // Request location access on page load
+    requestLocationPermission();
+
+    // Sample hospital data - in production, this would come from an API
     const hospitals = [
         {
             name: "City General Hospital",
-            coordinates: { lat: 40.7128, lng: -74.0060 }, // New York coordinates
+            coordinates: { lat: 40.7128, lng: -74.0060 },
             specialty: "Cardiology Center",
-            phone: "(555) 123-4567"
+            phone: "(555) 123-4567",
+            distance: null
         },
         {
             name: "Heart & Vascular Institute",
-            coordinates: { lat: 40.7589, lng: -73.9851 }, // Nearby location
+            coordinates: { lat: 40.7589, lng: -73.9851 },
             specialty: "Interventional Cardiology",
-            phone: "(555) 234-5678"
+            phone: "(555) 234-5678",
+            distance: null
         },
         {
             name: "Medical Center West",
-            coordinates: { lat: 40.7549, lng: -73.9840 }, // Another nearby location
+            coordinates: { lat: 40.7549, lng: -73.9840 },
             specialty: "Cardiac Care Unit",
-            phone: "(555) 345-6789"
+            phone: "(555) 345-6789",
+            distance: null
         }
     ];
 
-    // Calculate distance between two points using Haversine formula
     function calculateDistance(lat1, lon1, lat2, lon2) {
-        const R = 6371; // Earth's radius in km
+        const R = 6371;
         const dLat = (lat2 - lat1) * Math.PI / 180;
         const dLon = (lon2 - lon1) * Math.PI / 180;
         const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
                 Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
                 Math.sin(dLon/2) * Math.sin(dLon/2);
         const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-        const distance = R * c;
-        return distance;
+        return R * c;
+    }
+
+    function updateHospitalRecommendations() {
+        if (!userLocation) {
+            requestLocationPermission();
+            return;
+        }
+
+        let sortedHospitals = [...hospitals];
+
+        // Calculate distances
+        sortedHospitals.forEach(hospital => {
+            hospital.distance = calculateDistance(
+                userLocation.lat,
+                userLocation.lng,
+                hospital.coordinates.lat,
+                hospital.coordinates.lng
+            );
+        });
+
+        // Sort by distance
+        sortedHospitals.sort((a, b) => a.distance - b.distance);
+
+        // Update UI
+        hospitalList.innerHTML = '';
+        sortedHospitals.forEach(hospital => {
+            const distanceText = hospital.distance 
+                ? `${hospital.distance.toFixed(1)} km`
+                : "Distance unavailable";
+
+            hospitalList.innerHTML += `
+                <div class="hospital-card card p-3 mb-2">
+                    <h6 class="mb-1">${hospital.name}</h6>
+                    <p class="mb-1 text-muted small">${distanceText} - ${hospital.specialty}</p>
+                    <p class="mb-0 small">
+                        <i class="bi bi-telephone"></i> ${hospital.phone}
+                    </p>
+                </div>`;
+        });
+
+        hospitalRecommendations.classList.remove('d-none');
     }
 
     // Drag and drop handlers
@@ -127,43 +179,6 @@ document.addEventListener('DOMContentLoaded', function() {
         reader.readAsDataURL(file);
     }
 
-    function showHospitals(confidence) {
-        hospitalList.innerHTML = '';
-        if (confidence > 0.7) { // Show hospitals for high confidence results
-            let sortedHospitals = [...hospitals];
-
-            if (userLocation) {
-                // Sort hospitals by distance if we have user's location
-                sortedHospitals.forEach(hospital => {
-                    hospital.distance = calculateDistance(
-                        userLocation.lat,
-                        userLocation.lng,
-                        hospital.coordinates.lat,
-                        hospital.coordinates.lng
-                    );
-                });
-
-                sortedHospitals.sort((a, b) => a.distance - b.distance);
-            }
-
-            sortedHospitals.forEach(hospital => {
-                const distanceText = hospital.distance 
-                    ? `${hospital.distance.toFixed(1)} km`
-                    : "Distance unavailable";
-
-                hospitalList.innerHTML += `
-                    <div class="hospital-card card p-3 mb-2">
-                        <h6 class="mb-1">${hospital.name}</h6>
-                        <p class="mb-1 text-muted small">${distanceText} - ${hospital.specialty}</p>
-                        <p class="mb-0 small">
-                            <i class="bi bi-telephone"></i> ${hospital.phone}
-                        </p>
-                    </div>`;
-            });
-            hospitalRecommendations.classList.remove('d-none');
-        }
-    }
-
     async function analyzeImage() {
         try {
             const formData = new FormData();
@@ -193,33 +208,65 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function displayResults(result) {
-        confidenceBar.style.width = `${result.confidence * 100}%`;
-        confidenceBar.textContent = `${Math.round(result.confidence * 100)}%`;
+        // Primary Analysis
+        confidenceBar.style.width = `${result.primary_analysis.confidence * 100}%`;
+        confidenceBar.textContent = `${Math.round(result.primary_analysis.confidence * 100)}%`;
 
+        // Detected Issues
         detectedIssues.innerHTML = '';
-        if (result.locations) {
-            result.locations.forEach(location => {
-                detectedIssues.innerHTML += `
-                    <li class="list-group-item">
-                        <i class="bi bi-exclamation-triangle text-warning"></i>
-                        ${location} - ${result.severity} blockage
-                    </li>`;
-            });
-        }
+        result.primary_analysis.locations.forEach(location => {
+            detectedIssues.innerHTML += `
+                <li class="list-group-item">
+                    <i class="bi bi-exclamation-triangle text-warning"></i>
+                    ${location} - ${result.primary_analysis.severity} blockage
+                </li>`;
+        });
 
+        // Secondary Analysis
+        secondaryAnalysis.innerHTML = `
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title">Vessel Health</h6>
+                    <p class="mb-2">Score: ${result.secondary_analysis.vessel_health.score * 100}%</p>
+                    <p class="mb-2">Status: ${result.secondary_analysis.vessel_health.status}</p>
+                    <p class="mb-0">Details: ${result.secondary_analysis.vessel_health.details}</p>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title">Blood Flow Analysis</h6>
+                    <p class="mb-2">Score: ${result.secondary_analysis.blood_flow.score * 100}%</p>
+                    <p class="mb-2">Status: ${result.secondary_analysis.blood_flow.status}</p>
+                    <p class="mb-0">Details: ${result.secondary_analysis.blood_flow.details}</p>
+                </div>
+            </div>`;
+
+        // Detailed Metrics
+        detailedMetrics.innerHTML = `
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Detailed Measurements</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">Stenosis: ${result.detailed_metrics.stenosis_percentage}</li>
+                        <li class="mb-2">Calcification: ${result.detailed_metrics.calcification_score}</li>
+                        <li class="mb-2">Vessel Diameter: ${result.detailed_metrics.vessel_diameter}</li>
+                        <li>Contrast Flow: ${result.detailed_metrics.contrast_flow_rate}</li>
+                    </ul>
+                </div>
+            </div>`;
+
+        // Recommendations
         recommendations.innerHTML = '';
-        if (result.recommendations) {
-            result.recommendations.forEach(rec => {
-                recommendations.innerHTML += `
-                    <li class="list-group-item">
-                        <i class="bi bi-check-circle text-success"></i>
-                        ${rec}
-                    </li>`;
-            });
-        }
+        result.recommendations.forEach(rec => {
+            recommendations.innerHTML += `
+                <li class="list-group-item">
+                    <i class="bi bi-check-circle text-success"></i>
+                    ${rec}
+                </li>`;
+        });
 
-        showHospitals(result.confidence);
         resultsDiv.classList.remove('d-none');
+        updateHospitalRecommendations();
     }
 
     function showError(message) {
