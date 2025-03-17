@@ -1,0 +1,19 @@
+# Core dependencies
+flask>=3.1.0
+gunicorn>=23.0.0
+flask-sqlalchemy>=3.1.1
+email-validator>=2.2.0
+
+# Image processing and numerical computations
+numpy>=2.2.3
+pillow>=11.1.0
+
+# Database connectivity
+psycopg2-binary>=2.9.10
+
+# Web scraping and processing (optional, can be removed if not used)
+trafilatura>=2.0.0
+
+# Optional - for model integration
+torch>=2.6.0
+torchvision>=0.21.0
