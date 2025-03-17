@@ -16,12 +16,38 @@ SEVERITY_LEVELS = ["none", "mild", "moderate", "severe", "critical"]
 VESSEL_LOCATIONS = ["Left Anterior Descending", "Right Coronary Artery", "Left Circumflex", 
                    "Left Main", "Posterior Descending", "Diagonal Branch"]
 
+# Try to import PyTorch for model-based analysis
+try:
+    import torch
+    from torchvision import transforms
+    TORCH_AVAILABLE = True
+    logging.info("PyTorch is available for model-based analysis")
+except ImportError:
+    TORCH_AVAILABLE = False
+    logging.warning("PyTorch is not available, will use heuristic analysis only")
+
 class AngiogramAnalyzer:
     def __init__(self):
         logging.info("Initializing AngiogramAnalyzer")
-        # Always use heuristic mode since we don't have PyTorch
         self.model_available = False
         self.model = None
+        
+        # Try to load the pre-trained model if PyTorch is available
+        if TORCH_AVAILABLE:
+            try:
+                model_path = "model/best.pt"
+                if os.path.exists(model_path):
+                    logging.info(f"Loading pre-trained model from {model_path}")
+                    self.model = torch.load(model_path, map_location=torch.device('cpu'))
+                    if hasattr(self.model, 'eval'):
+                        self.model.eval()
+                    self.model_available = True
+                    logging.info("Pre-trained model loaded successfully")
+                else:
+                    logging.warning(f"Model file not found at {model_path}")
+            except Exception as e:
+                logging.error(f"Error loading pre-trained model: {str(e)}")
+                self.model = None
     
     def is_valid_medical_image(self, image):
         """Validate that the image is a black and white medical scan."""

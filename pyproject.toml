@@ -11,6 +11,8 @@ dependencies = [
     "numpy>=2.2.3",
     "pillow>=11.1.0",
     "psycopg2-binary>=2.9.10",
+    "torch>=2.6.0",
+    "torchvision>=0.21.0",
     "trafilatura>=2.0.0",
 ]
 
