@@ -1,8 +1,8 @@
 {pkgs}: {
   deps = [
-    pkgs.which
-    pkgs.libpng
-    pkgs.libjpeg_turbo
+    pkgs.glibcLocales
+    pkgs.libGLU
+    pkgs.libGL
     pkgs.zlib
     pkgs.tk
     pkgs.tcl
@@ -14,6 +14,9 @@
     pkgs.libimagequant
     pkgs.lcms2
     pkgs.freetype
+    pkgs.which
+    pkgs.libpng
+    pkgs.libjpeg_turbo
     pkgs.postgresql
     pkgs.openssl
   ];
