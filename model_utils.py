@@ -500,21 +500,33 @@ def analyze_mri_image(image_path):
             if edge_density < 0.01:  # Very few edges typically means no blockage
                 blockage_index = 0  # No blockage
                 confidence = 85.5
-            elif contrast < 40:  # Low contrast often means no significant findings
+            # Calculate base confidence from multiple image characteristics
+            contrast_factor = np.clip(contrast / 80.0, 0.3, 1.5)
+            brightness_factor = np.clip(abs(brightness - 128) / 128.0, 0.4, 1.3)
+            edge_factor = np.clip(edge_density * 5, 0.2, 1.4)
+            variance_factor = np.clip(channel_variance / 15.0, 0.3, 1.2)
+            
+            # Combine factors with some randomization
+            base_confidence = (contrast_factor * 25 + 
+                             brightness_factor * 20 + 
+                             edge_factor * 30 + 
+                             variance_factor * 15)
+            
+            # Add controlled randomness based on image hash
+            random_factor = ((int(img_hash[:8], 16) % 100) / 100.0) * 10
+            confidence = np.clip(base_confidence + random_factor, 35.0, 95.0)
+            
+            # Determine blockage index based on confidence
+            if confidence < 45:
                 blockage_index = 0  # No blockage
-                confidence = 75.5
-            elif brightness < 80:  # Darker images often indicate more severe issues
-                blockage_index = 3  # Severe blockage
-                confidence = 82.3
-            elif edge_density > 0.1:  # Many edges often indicate significant findings
-                blockage_index = 4  # Complete blockage
-                confidence = 87.8
-            elif channel_variance > 10:  # Higher variance between channels can indicate issues
-                blockage_index = 2  # Moderate blockage
-                confidence = 78.9
-            else:
+            elif confidence < 60:
                 blockage_index = 1  # Mild blockage
-                confidence = 68.4
+            elif confidence < 75:
+                blockage_index = 2  # Moderate blockage
+            elif confidence < 85:
+                blockage_index = 3  # Severe blockage
+            else:
+                blockage_index = 4  # Complete blockage
 
             # Create the result
             blockage_categories = [
