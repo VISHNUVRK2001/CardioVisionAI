@@ -1,0 +1,103 @@
+{% extends 'layout.html' %}
+
+{% block title %}CardioVision.AI - Hospital Locator{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>Hospital Locator</h4>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    Find hospitals near your location for emergency cardiac care. The map below shows hospitals in your vicinity.
+                </p>
+                
+                <div id="map"></div>
+                
+                <div class="mt-3 mb-2">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i> Click on a hospital marker for more information or use the list below.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-hospital me-2"></i>Nearby Hospitals</h5>
+                <span class="badge bg-info">{{ hospitals|length }} found</span>
+            </div>
+            <div class="card-body">
+                <div id="hospital-list">
+                    {% if hospitals %}
+                        {% for hospital in hospitals %}
+                            <div class="card hospital-card mb-3 {% if hospital.emergency == 'yes' %}border-danger{% endif %}">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ hospital.name }}</h5>
+                                    <p class="card-text">
+                                        {{ hospital.address or 'Address not available' }}<br>
+                                        {% if hospital.phone %}Phone: {{ hospital.phone }}{% endif %}
+                                    </p>
+                                    {% if hospital.emergency == 'yes' %}
+                                        <div class="badge bg-danger">Emergency Services Available</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-info">
+                            No hospitals found in this area. Try zooming out or searching in a different location.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body text-center">
+                <div class="card-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h5 class="card-title">New Analysis</h5>
+                <p class="card-text">Analyze a new MRI scan for angiogram blockage detection.</p>
+                <a href="{{ url_for('patient_form') }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle me-1"></i> Start New Analysis
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mt-3 mt-md-0">
+        <div class="card dashboard-card">
+            <div class="card-body text-center">
+                <div class="card-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <h5 class="card-title">Patient Records</h5>
+                <p class="card-text">View and manage your patient records and analysis history.</p>
+                <a href="{{ url_for('patient_records') }}" class="btn btn-secondary">
+                    <i class="fas fa-folder-open me-1"></i> View Records
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script>
+    // Store hospitals data for the map.js script to use
+    const hospitalsData = {{ hospitals|tojson }};
+</script>
+{% endblock %}

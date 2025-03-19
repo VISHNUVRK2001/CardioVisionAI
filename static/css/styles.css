@@ -1,0 +1,144 @@
+/* Custom styles for CardioVision.AI application */
+
+/* General styles */
+body {
+    padding-top: 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.content {
+    flex: 1;
+}
+
+.footer {
+    margin-top: auto;
+    padding: 1rem 0;
+    font-size: 0.9rem;
+}
+
+/* Login and Registration */
+.auth-container {
+    max-width: 400px;
+    margin: 2rem auto;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.logo-container {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.logo-text {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--bs-info);
+}
+
+/* Map container */
+#map {
+    height: 400px;
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+}
+
+.hospital-card {
+    margin-bottom: 1rem;
+    transition: transform 0.2s;
+}
+
+.hospital-card:hover {
+    transform: translateY(-3px);
+}
+
+/* Patient form */
+.form-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Analysis result */
+.analysis-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.result-card {
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.result-header {
+    padding: 1rem;
+    background: var(--bs-info);
+    color: white;
+}
+
+.result-body {
+    padding: 1.5rem;
+}
+
+.severity-indicator {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.severity-low {
+    background-color: var(--bs-success);
+}
+
+.severity-medium {
+    background-color: var(--bs-warning);
+}
+
+.severity-high {
+    background-color: var(--bs-danger);
+}
+
+/* Image preview */
+.image-preview {
+    max-width: 100%;
+    max-height: 300px;
+    margin: 1rem 0;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Dashboard cards */
+.dashboard-card {
+    height: 100%;
+    transition: transform 0.2s;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+}
+
+.card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--bs-info);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .auth-container, .form-container {
+        max-width: 100%;
+        margin: 1rem;
+    }
+    
+    #map {
+        height: 300px;
+    }
+}

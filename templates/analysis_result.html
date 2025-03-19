@@ -1,0 +1,147 @@
+{% extends 'layout.html' %}
+
+{% block title %}CardioVision.AI - Analysis Results{% endblock %}
+
+{% block content %}
+<div class="analysis-container">
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="fas fa-chart-bar me-2"></i>MRI Analysis Results</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-4 mb-md-0">
+                    <h5>Patient Information</h5>
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <th style="width: 35%">Name</th>
+                                <td>{{ data.patient.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Age</th>
+                                <td>{{ data.patient.age }}</td>
+                            </tr>
+                            <tr>
+                                <th>Gender</th>
+                                <td>{{ data.patient.gender }}</td>
+                            </tr>
+                            <tr>
+                                <th>Contact</th>
+                                <td>{{ data.patient.mobile }}</td>
+                            </tr>
+                            <tr>
+                                <th>Email</th>
+                                <td>{{ data.patient.email }}</td>
+                            </tr>
+                            {% if data.patient.doctor %}
+                            <tr>
+                                <th>Referring Doctor</th>
+                                <td>{{ data.patient.doctor }}</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="col-md-6">
+                    <h5>MRI Image</h5>
+                    <div class="text-center p-2 border rounded">
+                        <img src="{{ url_for('static', filename=data.image_path) }}" alt="MRI Image" class="img-fluid" style="max-height: 250px;">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-12">
+                    <h5 class="mb-3">Analysis Results</h5>
+                    
+                    {% if data.result %}
+                        <div class="alert 
+                            {% if 'No blockage' in data.result.blockage_level %}
+                                alert-success
+                            {% elif 'Mild' in data.result.blockage_level or 'Moderate' in data.result.blockage_level %}
+                                alert-warning
+                            {% else %}
+                                alert-danger
+                            {% endif %}
+                         fw-bold">
+                            Diagnosis: {{ data.result.blockage_level }}
+                        </div>
+                        
+                        <div class="card result-card">
+                            <div class="card-body">
+                                <table class="table table-bordered">
+                                    <tbody>
+                                        <tr>
+                                            <th style="width: 35%">Vessel Location</th>
+                                            <td>{{ data.result.vessel_location }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Confidence</th>
+                                            <td>
+                                                <div class="progress" style="height: 25px;">
+                                                    <div class="progress-bar progress-bar-striped" 
+                                                         role="progressbar" 
+                                                         style="width: {{ data.result.confidence }}%;" 
+                                                         aria-valuenow="{{ data.result.confidence }}" 
+                                                         aria-valuemin="0" 
+                                                         aria-valuemax="100">
+                                                        {{ data.result.confidence }}%
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Recommendation</th>
+                                            <td>{{ data.result.recommendation }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning">
+                            No detailed analysis results available.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <h5 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Next Steps</h5>
+                        <p>This analysis provides an AI-based assessment of coronary artery blockage based on the MRI image. Please follow these recommended steps:</p>
+                        <ol>
+                            <li>Download the detailed medical report for your records</li>
+                            <li>Share this report with your healthcare provider</li>
+                            <li>Discuss the findings and treatment options with a cardiologist</li>
+                            <li>Schedule follow-up appointments as recommended by your doctor</li>
+                        </ol>
+                        <p class="mb-0"><strong>Note:</strong> This analysis is meant to assist medical professionals and should not replace professional medical advice.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-12 d-flex justify-content-between">
+                    <a href="{{ url_for('home') }}" class="btn btn-secondary">
+                        <i class="fas fa-home me-1"></i> Back to Home
+                    </a>
+                    
+                    <div>
+                        <button onclick="printReport()" class="btn btn-info me-2">
+                            <i class="fas fa-print me-1"></i> Print
+                        </button>
+                        
+                        <a href="{{ url_for('download_report') }}" class="btn btn-primary">
+                            <i class="fas fa-file-pdf me-1"></i> Download Medical Report
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

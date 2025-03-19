@@ -1,45 +1,218 @@
 import os
 import logging
-from flask import Flask, render_template, request, jsonify
-from model import AngiogramAnalyzer
-import base64
+from flask import Flask, render_template, request, redirect, url_for, flash, session, send_file
+from werkzeug.utils import secure_filename
+import uuid
+from auth import login_required, validate_login, register_user, get_user
+from map_utils import get_nearby_hospitals
+from excel_utils import save_patient_data, get_patient_records
+from pdf_generator import generate_report
+from model_utils import analyze_mri_image
+import os.path
+import json
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
+# Initialize Flask app
 app = Flask(__name__)
-app.secret_key = os.environ.get("SESSION_SECRET", "default-secret-key")
+app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key")
 
-# Initialize the AI model
-analyzer = AngiogramAnalyzer()
+# Ensure data directory exists
+os.makedirs('data', exist_ok=True)
+os.makedirs('uploads', exist_ok=True)
+os.makedirs('reports', exist_ok=True)
+
+# Create users.json if it doesn't exist
+if not os.path.exists('data/users.json'):
+    with open('data/users.json', 'w') as f:
+        json.dump([], f)
 
 @app.route('/')
 def index():
-    return render_template('index.html')
+    if 'user_id' in session:
+        return redirect(url_for('home'))
+    return redirect(url_for('login'))
 
-@app.route('/predict', methods=['POST'])
-def predict():
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        email = request.form.get('email')
+        password = request.form.get('password')
+        
+        if validate_login(email, password):
+            user = get_user(email)
+            session['user_id'] = user['id']
+            session['user_email'] = user['email']
+            flash('Login successful!', 'success')
+            return redirect(url_for('home'))
+        else:
+            flash('Invalid email or password', 'danger')
+    
+    return render_template('login.html')
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if request.method == 'POST':
+        email = request.form.get('email')
+        password = request.form.get('password')
+        confirm_password = request.form.get('confirm_password')
+        
+        # Validate inputs
+        if not email or not password:
+            flash('Email and password are required', 'danger')
+        elif password != confirm_password:
+            flash('Passwords do not match', 'danger')
+        else:
+            # Check if user already exists
+            user = get_user(email)
+            if user:
+                flash('User with this email already exists', 'danger')
+            else:
+                # Register new user
+                user_id = register_user(email, password)
+                if user_id:
+                    flash('Registration successful! Please login.', 'success')
+                    return redirect(url_for('login'))
+                else:
+                    flash('Registration failed', 'danger')
+    
+    return render_template('register.html')
+
+@app.route('/logout')
+def logout():
+    session.clear()
+    flash('You have been logged out', 'info')
+    return redirect(url_for('login'))
+
+@app.route('/home')
+@login_required
+def home():
+    # Get user location from request (could be from IP or browser geolocation)
+    # Default to a central location if not available
+    latitude = request.args.get('lat', 40.7128)
+    longitude = request.args.get('lng', -74.0060)
+    
     try:
-        if 'image' not in request.files:
-            return jsonify({'error': 'No image uploaded'}), 400
-
-        image_file = request.files['image']
-        if image_file.filename == '':
-            return jsonify({'error': 'No selected file'}), 400
-
-        # Read the image file
-        image_data = image_file.read()
-        
-        # Analyze the image
-        result = analyzer.analyze_image(image_data)
-        
-        return jsonify(result)
-
+        # Get nearby hospitals
+        hospitals = get_nearby_hospitals(latitude, longitude)
+        return render_template('home.html', hospitals=hospitals)
     except Exception as e:
-        logger.error(f"Error during prediction: {str(e)}")
-        return jsonify({'error': 'An error occurred during analysis'}), 500
+        logger.error(f"Error fetching hospitals: {e}")
+        flash('Error loading hospital data. Please try again later.', 'danger')
+        return render_template('home.html', hospitals=[])
 
-@app.route('/health')
-def health_check():
-    return jsonify({'status': 'healthy'})
+@app.route('/patient-form')
+@login_required
+def patient_form():
+    return render_template('patient_form.html')
+
+@app.route('/submit-patient', methods=['POST'])
+@login_required
+def submit_patient():
+    if request.method == 'POST':
+        patient_data = {
+            'name': request.form.get('name'),
+            'age': request.form.get('age'),
+            'gender': request.form.get('gender'),
+            'address': request.form.get('address'),
+            'mobile': request.form.get('mobile'),
+            'email': request.form.get('email'),
+            'doctor': request.form.get('doctor', ''),
+            'notes': request.form.get('notes', '')
+        }
+        
+        # Validate required fields
+        for key in ['name', 'age', 'gender', 'address', 'mobile', 'email']:
+            if not patient_data[key]:
+                flash(f'{key.capitalize()} is required', 'danger')
+                return redirect(url_for('patient_form'))
+        
+        # Handle MRI image upload
+        if 'mri_image' not in request.files:
+            flash('No MRI image provided', 'danger')
+            return redirect(url_for('patient_form'))
+        
+        mri_file = request.files['mri_image']
+        if mri_file.filename == '':
+            flash('No MRI image selected', 'danger')
+            return redirect(url_for('patient_form'))
+        
+        # Save the MRI image
+        filename = secure_filename(mri_file.filename)
+        file_ext = os.path.splitext(filename)[1]
+        unique_filename = f"{uuid.uuid4()}{file_ext}"
+        filepath = os.path.join('uploads', unique_filename)
+        mri_file.save(filepath)
+        
+        # Add the file path to patient data
+        patient_data['mri_image_path'] = filepath
+        
+        # Save patient data to Excel
+        patient_id = save_patient_data(patient_data)
+        
+        # Analyze the MRI image
+        try:
+            analysis_result = analyze_mri_image(filepath)
+            
+            # Add analysis result to patient data
+            patient_data['analysis_result'] = analysis_result
+            
+            # Generate PDF report
+            report_path = generate_report(patient_data)
+            
+            # Store report path in session for download
+            session['report_path'] = report_path
+            session['analysis_data'] = {
+                'patient': patient_data,
+                'result': analysis_result,
+                'image_path': filepath
+            }
+            
+            return redirect(url_for('analysis_result'))
+        except Exception as e:
+            logger.error(f"Error analyzing MRI image: {e}")
+            flash('Error analyzing MRI image. Please try again.', 'danger')
+            return redirect(url_for('patient_form'))
+
+@app.route('/analysis-result')
+@login_required
+def analysis_result():
+    if 'analysis_data' not in session:
+        flash('No analysis data found. Please submit patient information first.', 'warning')
+        return redirect(url_for('patient_form'))
+    
+    analysis_data = session['analysis_data']
+    return render_template('analysis_result.html', data=analysis_data)
+
+@app.route('/download-report')
+@login_required
+def download_report():
+    if 'report_path' not in session:
+        flash('No report available for download', 'warning')
+        return redirect(url_for('home'))
+    
+    report_path = session['report_path']
+    if not os.path.exists(report_path):
+        flash('Report file not found', 'danger')
+        return redirect(url_for('home'))
+    
+    # Get the filename from the path
+    filename = os.path.basename(report_path)
+    
+    return send_file(report_path, as_attachment=True, download_name=filename)
+
+@app.route('/patient-records')
+@login_required
+def patient_records():
+    try:
+        records = get_patient_records()
+        return render_template('patient_records.html', records=records)
+    except Exception as e:
+        logger.error(f"Error fetching patient records: {e}")
+        flash('Error loading patient records. Please try again later.', 'danger')
+        return render_template('patient_records.html', records=[])
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)
