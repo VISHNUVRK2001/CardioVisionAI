@@ -1,0 +1,380 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin Activity Logs - CardioVision.AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-section {
+        background-color: rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .log-table th {
+        position: sticky;
+        top: 0;
+        background-color: var(--bs-dark);
+        z-index: 10;
+    }
+    
+    .log-card {
+        transition: transform 0.2s ease;
+    }
+    
+    .log-card:hover {
+        transform: translateY(-3px);
+    }
+    
+    .log-success {
+        border-left: 4px solid var(--bs-success);
+    }
+    
+    .log-error {
+        border-left: 4px solid var(--bs-danger);
+    }
+    
+    .log-warning {
+        border-left: 4px solid var(--bs-warning);
+    }
+    
+    .log-info {
+        border-left: 4px solid var(--bs-info);
+    }
+    
+    .log-details {
+        color: var(--bs-secondary);
+        font-size: 0.85rem;
+    }
+    
+    .datetime-range {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .action-chip {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 16px;
+        font-size: 0.75rem;
+        background-color: var(--bs-dark);
+    }
+    
+    .badge-wrapper {
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .export-options {
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2 class="mb-4">
+                <i class="fas fa-shield-alt me-2 text-info"></i> 
+                Admin Activity Logs
+            </h2>
+            
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <form method="GET" action="{{ url_for('admin_activity_logs') }}" class="row g-3">
+                    <div class="col-md-6">
+                        <label for="start_date" class="form-label">Date Range</label>
+                        <div class="datetime-range">
+                            <input type="date" class="form-control form-control-sm" id="start_date" name="start_date" 
+                                value="{{ request.args.get('start_date', '') }}">
+                            <span class="align-self-center">to</span>
+                            <input type="date" class="form-control form-control-sm" id="end_date" name="end_date"
+                                value="{{ request.args.get('end_date', '') }}">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="user" class="form-label">User Email</label>
+                        <input type="email" class="form-control form-control-sm" id="user" name="user" 
+                            value="{{ request.args.get('user', '') }}" placeholder="Filter by email">
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="action" class="form-label">Action Type</label>
+                        <select class="form-select form-select-sm" id="action" name="action">
+                            <option value="">All Actions</option>
+                            <option value="User login" {% if request.args.get('action') == 'User login' %}selected{% endif %}>Login</option>
+                            <option value="User logout" {% if request.args.get('action') == 'User logout' %}selected{% endif %}>Logout</option>
+                            <option value="User registration" {% if request.args.get('action') == 'User registration' %}selected{% endif %}>Registration</option>
+                            <option value="Failed login attempt" {% if request.args.get('action') == 'Failed login attempt' %}selected{% endif %}>Failed Login</option>
+                            <option value="Viewed patient records" {% if request.args.get('action') == 'Viewed patient records' %}selected{% endif %}>Viewed Records</option>
+                            <option value="Viewed admin logs" {% if request.args.get('action') == 'Viewed admin logs' %}selected{% endif %}>Viewed Logs</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-12 d-flex justify-content-between align-items-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter me-2"></i> Apply Filters
+                        </button>
+                        <a href="{{ url_for('admin_activity_logs') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-undo me-2"></i> Reset Filters
+                        </a>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Export Options -->
+            <div class="export-options d-flex justify-content-end">
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-info" onclick="exportToCsv()">
+                        <i class="fas fa-file-csv me-1"></i> Export CSV
+                    </button>
+                    <button class="btn btn-sm btn-outline-info" onclick="printLogs()">
+                        <i class="fas fa-print me-1"></i> Print
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Logs Table -->
+            <div class="table-responsive">
+                <table class="table table-hover log-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Status</th>
+                            <th>Patient ID</th>
+                            <th>IP Address</th>
+                            <th>System Info</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if logs %}
+                            {% for log in logs %}
+                                <tr>
+                                    <td>{{ log.timestamp }}</td>
+                                    <td>{{ log.user_email }}</td>
+                                    <td>
+                                        <span class="action-chip {% if 'failed' in log.action.lower() %}bg-danger-subtle{% elif 'view' in log.action.lower() %}bg-info-subtle{% else %}bg-primary-subtle{% endif %}">
+                                            {{ log.action }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if log.status == 'success' %}bg-success{% elif log.status == 'error' %}bg-danger{% else %}bg-warning{% endif %}">
+                                            {{ log.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="badge-wrapper" title="{{ log.patient_id }}">
+                                            {% if log.patient_id %}
+                                                <span class="badge bg-secondary">{{ log.patient_id }}</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>{{ log.ip_address }}</td>
+                                    <td>{{ log.system_info }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    <div class="alert alert-info mb-0">
+                                        <i class="fas fa-info-circle me-2"></i> No logs found matching the current filters.
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Visual Log Stats -->
+            <div class="row mt-5">
+                <div class="col-md-6">
+                    <div class="card bg-dark border-0 shadow">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-pie me-2"></i> Log Activity by Status
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="logStatusChart" width="400" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card bg-dark border-0 shadow">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-line me-2"></i> Activity Timeline
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="activityTimelineChart" width="400" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize charts if logs exist
+        {% if logs %}
+            // Process log data for charts
+            const logs = {{ logs|tojson }};
+            
+            // Status distribution data
+            const statusCounts = {
+                'success': 0,
+                'error': 0,
+                'warning': 0
+            };
+            
+            logs.forEach(log => {
+                statusCounts[log.status] = (statusCounts[log.status] || 0) + 1;
+            });
+            
+            // Log status chart
+            const statusCtx = document.getElementById('logStatusChart').getContext('2d');
+            new Chart(statusCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Success', 'Error', 'Warning'],
+                    datasets: [{
+                        data: [
+                            statusCounts.success || 0, 
+                            statusCounts.error || 0, 
+                            statusCounts.warning || 0
+                        ],
+                        backgroundColor: [
+                            '#2ecc71',
+                            '#e74c3c',
+                            '#f39c12'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Activity timeline data
+            const timelineData = prepareTimelineData(logs);
+            
+            // Activity timeline chart
+            const timelineCtx = document.getElementById('activityTimelineChart').getContext('2d');
+            new Chart(timelineCtx, {
+                type: 'line',
+                data: {
+                    labels: timelineData.labels,
+                    datasets: [{
+                        label: 'Activity Count',
+                        data: timelineData.data,
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        {% endif %}
+    });
+    
+    // Group logs by date for timeline chart
+    function prepareTimelineData(logs) {
+        const dateGroups = {};
+        
+        logs.forEach(log => {
+            const date = log.timestamp.split(' ')[0]; // Extract YYYY-MM-DD
+            dateGroups[date] = (dateGroups[date] || 0) + 1;
+        });
+        
+        // Sort dates
+        const sortedDates = Object.keys(dateGroups).sort();
+        
+        return {
+            labels: sortedDates,
+            data: sortedDates.map(date => dateGroups[date])
+        };
+    }
+    
+    // Export logs to CSV
+    function exportToCsv() {
+        fetch('{{ url_for("api_admin_logs") }}' + window.location.search)
+            .then(response => response.json())
+            .then(data => {
+                if (data.logs && data.logs.length > 0) {
+                    const logs = data.logs;
+                    
+                    // Define CSV header
+                    let csvContent = "data:text/csv;charset=utf-8,";
+                    csvContent += "Timestamp,User Email,Action,Status,Patient ID,IP Address,System Info\n";
+                    
+                    // Add log entries
+                    logs.forEach(log => {
+                        const row = [
+                            log.timestamp,
+                            log.user_email,
+                            log.action,
+                            log.status,
+                            log.patient_id || "",
+                            log.ip_address,
+                            log.system_info
+                        ].map(item => `"${item}"`).join(",");
+                        
+                        csvContent += row + "\n";
+                    });
+                    
+                    // Create download link
+                    const encodedUri = encodeURI(csvContent);
+                    const link = document.createElement("a");
+                    link.setAttribute("href", encodedUri);
+                    link.setAttribute("download", "activity_logs.csv");
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                } else {
+                    alert("No logs available to export.");
+                }
+            })
+            .catch(error => {
+                console.error("Error exporting logs:", error);
+                alert("Error exporting logs. Please try again.");
+            });
+    }
+    
+    // Print logs
+    function printLogs() {
+        window.print();
+    }
+</script>
+{% endblock %}

@@ -3,12 +3,16 @@ import pandas as pd
 import uuid
 from datetime import datetime
 import logging
+import socket
+import platform
 
 # Configure logging
 logger = logging.getLogger(__name__)
 
 # Path to the patient records Excel file
 PATIENT_RECORDS_FILE = 'data/patient_records.xlsx'
+# Path to the admin tracking Excel file
+ADMIN_TRACKING_FILE = 'data/admin_tracking.xlsx'
 
 def initialize_excel_file():
     """Initialize the Excel file if it doesn't exist"""
@@ -176,3 +180,129 @@ def update_patient_report_path(patient_id, report_path):
     except Exception as e:
         logger.error(f"Error updating patient report path: {e}")
         return False
+        
+def initialize_admin_tracking():
+    """Initialize the admin tracking Excel file if it doesn't exist"""
+    if not os.path.exists(ADMIN_TRACKING_FILE):
+        columns = [
+            'id', 'user_email', 'action', 'patient_id', 'timestamp', 
+            'ip_address', 'system_info', 'status'
+        ]
+        
+        df = pd.DataFrame(columns=columns)
+        
+        # Ensure directory exists
+        os.makedirs(os.path.dirname(ADMIN_TRACKING_FILE), exist_ok=True)
+        
+        # Save the empty DataFrame to Excel
+        with pd.ExcelWriter(ADMIN_TRACKING_FILE, engine='openpyxl') as writer:
+            df.to_excel(writer, index=False)
+            
+        logger.info(f"Initialized admin tracking file: {ADMIN_TRACKING_FILE}")
+
+def log_user_action(user_email, action, patient_id=None, status="success"):
+    """
+    Log user actions for admin tracking
+    
+    Args:
+        user_email (str): Email of the user performing the action
+        action (str): Description of the action performed
+        patient_id (str, optional): ID of the affected patient, if applicable
+        status (str): Status of the action (success, error, etc.)
+        
+    Returns:
+        str: The ID of the log entry
+    """
+    try:
+        # Initialize tracking file if it doesn't exist
+        initialize_admin_tracking()
+        
+        # Try to read existing data
+        try:
+            df = pd.read_excel(ADMIN_TRACKING_FILE)
+        except Exception as e:
+            logger.error(f"Error reading admin tracking file: {e}")
+            # If there's an error reading, create a new DataFrame
+            columns = [
+                'id', 'user_email', 'action', 'patient_id', 'timestamp', 
+                'ip_address', 'system_info', 'status'
+            ]
+            df = pd.DataFrame(columns=columns)
+        
+        # Get system information
+        try:
+            ip_address = socket.gethostbyname(socket.gethostname())
+            system_info = f"{platform.system()} {platform.release()}"
+        except:
+            ip_address = "unknown"
+            system_info = "unknown"
+        
+        # Generate a unique ID for the log entry
+        log_id = str(uuid.uuid4())
+        
+        # Prepare data for insertion
+        new_record = {
+            'id': log_id,
+            'user_email': user_email,
+            'action': action,
+            'patient_id': patient_id if patient_id else "",
+            'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            'ip_address': ip_address,
+            'system_info': system_info,
+            'status': status
+        }
+        
+        # Append the new record
+        df = pd.concat([df, pd.DataFrame([new_record])], ignore_index=True)
+        
+        # Save back to Excel
+        with pd.ExcelWriter(ADMIN_TRACKING_FILE, engine='openpyxl') as writer:
+            df.to_excel(writer, index=False)
+            
+        logger.info(f"Logged user action: {action} by {user_email}")
+        return log_id
+        
+    except Exception as e:
+        logger.error(f"Error logging user action: {e}")
+        return None
+
+def get_admin_logs(start_date=None, end_date=None, user_email=None, action_type=None):
+    """
+    Get filtered admin logs
+    
+    Args:
+        start_date (str, optional): Filter logs from this date (YYYY-MM-DD)
+        end_date (str, optional): Filter logs to this date (YYYY-MM-DD)
+        user_email (str, optional): Filter logs by user email
+        action_type (str, optional): Filter logs by action type
+        
+    Returns:
+        list: Filtered log entries as dictionaries
+    """
+    try:
+        # Initialize tracking file if it doesn't exist
+        initialize_admin_tracking()
+        
+        # Read the Excel file
+        df = pd.read_excel(ADMIN_TRACKING_FILE)
+        
+        # Apply filters if provided
+        if start_date:
+            df = df[df['timestamp'] >= start_date]
+            
+        if end_date:
+            df = df[df['timestamp'] <= end_date]
+            
+        if user_email:
+            df = df[df['user_email'] == user_email]
+            
+        if action_type:
+            df = df[df['action'] == action_type]
+        
+        # Convert to list of dictionaries
+        logs = df.to_dict('records')
+        
+        return logs
+    except Exception as e:
+        logger.error(f"Error retrieving admin logs: {e}")
+        return []

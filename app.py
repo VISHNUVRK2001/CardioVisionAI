@@ -1,11 +1,12 @@
 import os
 import logging
-from flask import Flask, render_template, request, redirect, url_for, flash, session, send_file
+from datetime import datetime
+from flask import Flask, render_template, request, redirect, url_for, flash, session, send_file, jsonify
 from werkzeug.utils import secure_filename
 import uuid
 from auth import login_required, validate_login, register_user, get_user
 from map_utils import get_nearby_hospitals
-from excel_utils import save_patient_data, get_patient_records
+from excel_utils import save_patient_data, get_patient_records, log_user_action, get_admin_logs, get_patient_by_id
 from pdf_generator import generate_report
 from model_utils import analyze_mri_image
 import os.path
@@ -33,7 +34,7 @@ if not os.path.exists('data/users.json'):
 def index():
     if 'user_id' in session:
         return redirect(url_for('home'))
-    return redirect(url_for('login'))
+    return render_template('index.html')
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -46,8 +47,16 @@ def login():
             session['user_id'] = user['id']
             session['user_email'] = user['email']
             flash('Login successful!', 'success')
+            
+            # Log successful login
+            log_user_action(email, "User login", status="success")
+            
             return redirect(url_for('home'))
         else:
+            # Log failed login attempt
+            if email:  # Only log if email was provided
+                log_user_action(email, "Failed login attempt", status="error")
+                
             flash('Invalid email or password', 'danger')
     
     return render_template('login.html')
@@ -69,19 +78,30 @@ def register():
             user = get_user(email)
             if user:
                 flash('User with this email already exists', 'danger')
+                # Log registration attempt for existing user
+                log_user_action(email, "Failed registration - User already exists", status="error")
             else:
                 # Register new user
                 user_id = register_user(email, password)
                 if user_id:
                     flash('Registration successful! Please login.', 'success')
+                    # Log successful registration
+                    log_user_action(email, "User registration", status="success")
                     return redirect(url_for('login'))
                 else:
                     flash('Registration failed', 'danger')
+                    # Log failed registration
+                    log_user_action(email, "Failed registration", status="error")
     
     return render_template('register.html')
 
 @app.route('/logout')
 def logout():
+    # Log the logout action before clearing the session
+    user_email = session.get('user_email')
+    if user_email:
+        log_user_action(user_email, "User logout", status="success")
+    
     session.clear()
     flash('You have been logged out', 'info')
     return redirect(url_for('login'))
@@ -208,11 +228,63 @@ def download_report():
 def patient_records():
     try:
         records = get_patient_records()
+        # Log user action
+        log_user_action(session.get('user_email'), "Viewed patient records")
         return render_template('patient_records.html', records=records)
     except Exception as e:
         logger.error(f"Error fetching patient records: {e}")
         flash('Error loading patient records. Please try again later.', 'danger')
         return render_template('patient_records.html', records=[])
+
+@app.route('/admin/activity-logs')
+@login_required
+def admin_activity_logs():
+    # Simple admin check (could be enhanced with proper roles)
+    if not session.get('user_email') or not session.get('user_email').endswith('@admin.com'):
+        flash('Admin access required', 'danger')
+        return redirect(url_for('home'))
+        
+    # Get filter parameters from request
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+    user = request.args.get('user')
+    action = request.args.get('action')
+    
+    # Get logs with filters
+    logs = get_admin_logs(start_date, end_date, user, action)
+    
+    # Log admin action
+    log_user_action(session.get('user_email'), "Viewed admin logs")
+    
+    return render_template('admin_logs.html', logs=logs)
+
+@app.route('/api/admin/logs')
+@login_required
+def api_admin_logs():
+    # Simple admin check
+    if not session.get('user_email') or not session.get('user_email').endswith('@admin.com'):
+        return jsonify({'error': 'Admin access required'}), 403
+        
+    # Get filter parameters
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+    user = request.args.get('user')
+    action = request.args.get('action')
+    
+    # Get logs with filters
+    logs = get_admin_logs(start_date, end_date, user, action)
+    
+    return jsonify({'logs': logs})
+
+@app.route('/welcome')
+def welcome():
+    """Welcome page with introduction to the software"""
+    return render_template('welcome.html')
+
+@app.route('/features')
+def features():
+    """Features page explaining the software capabilities"""
+    return render_template('features.html')
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)

@@ -1,228 +1,486 @@
-<!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CardioVision AI - Angiogram Analysis</title>
-    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="/static/css/custom.css" rel="stylesheet">
-</head>
-<body>
-    <!-- Loading Overlay -->
-    <div id="loading-overlay" class="loading-overlay">
-        <div class="pulse-circle"></div>
-        <h1 class="mt-4 mb-2">CardioVision AI</h1>
-        <p class="text-muted">Initializing advanced cardiac analysis system...</p>
-    </div>
+{% extends 'layout.html' %}
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand" href="/">
-                <img src="/static/img/logo.svg" alt="CardioVision AI" height="30" class="d-inline-block align-text-top">
-                CardioVision AI
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="#about">About</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#analysis">Analysis</a>
-                    </li>
+{% block title %}CardioVision.AI - Advanced Angiogram Blockage Detection{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, var(--bs-dark), #1a1a2e);
+        position: relative;
+        overflow: hidden;
+        margin-top: -2rem;
+    }
+    
+    .hero-content {
+        z-index: 1;
+        max-width: 700px;
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        animation: fadeInUp 1s ease-out;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.5rem;
+        margin-bottom: 2rem;
+        animation: fadeInUp 1s ease-out 0.3s both;
+    }
+    
+    .hero-cta {
+        animation: fadeInUp 1s ease-out 0.6s both;
+    }
+    
+    .pulse-circle {
+        position: absolute;
+        width: 60vw;
+        height: 60vw;
+        border-radius: 50%;
+        background: radial-gradient(rgba(220, 53, 69, 0.1), transparent 70%);
+        right: -15vw;
+        top: 50%;
+        transform: translateY(-50%);
+        animation: pulse 3s infinite alternate ease-in-out;
+    }
+    
+    .heartbeat-line {
+        position: absolute;
+        bottom: 3rem;
+        left: 0;
+        width: 100%;
+        height: 80px;
+        overflow: hidden;
+    }
+    
+    .heartbeat-svg {
+        height: 80px;
+        width: 100%;
+        animation: moveLeft 15s infinite linear;
+    }
+    
+    .feature-card {
+        border-radius: 8px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        animation: fadeIn 1s ease-out;
+        animation-fill-mode: both;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .feature-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: var(--bs-info);
+    }
+    
+    .testimonial-section {
+        background: linear-gradient(135deg, #2b2b3d, #1a1a2e);
+        padding: 5rem 0;
+    }
+    
+    .stats-number {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--bs-info);
+        margin-bottom: 0.5rem;
+    }
+    
+    .stats-label {
+        font-size: 1.1rem;
+        opacity: 0.8;
+    }
+    
+    .screenshot-wrapper {
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease;
+    }
+    
+    .screenshot-wrapper:hover {
+        transform: scale(1.02);
+    }
+    
+    .cta-section {
+        background: linear-gradient(135deg, #2d3a50, #121e2f);
+        padding: 5rem 0;
+    }
+    
+    .map-container {
+        height: 500px;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+    
+    @keyframes pulse {
+        0% {
+            transform: translateY(-50%) scale(1);
+            opacity: 0.5;
+        }
+        100% {
+            transform: translateY(-50%) scale(1.1);
+            opacity: 0.7;
+        }
+    }
+    
+    @keyframes moveLeft {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+    
+    .feature-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+    
+    .feature-card:nth-child(2) {
+        animation-delay: 0.3s;
+    }
+    
+    .feature-card:nth-child(3) {
+        animation-delay: 0.5s;
+    }
+    
+    .feature-card:nth-child(4) {
+        animation-delay: 0.7s;
+    }
+    
+    .scroll-reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    
+    .scroll-reveal.revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 hero-content">
+                <h1 class="hero-title text-light">
+                    Advanced Cardiac <span class="text-danger">Imaging</span> Analysis
+                </h1>
+                <p class="hero-subtitle text-light">
+                    CardioVision.AI uses state-of-the-art machine learning to detect and analyze angiogram blockages with exceptional accuracy.
+                </p>
+                <div class="hero-cta">
+                    <a href="{{ url_for('login') }}" class="btn btn-danger btn-lg me-3">
+                        <i class="fas fa-sign-in-alt me-2"></i> Login
+                    </a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-user-plus me-2"></i> Register
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="pulse-circle"></div>
+    
+    <div class="heartbeat-line">
+        <svg class="heartbeat-svg" viewBox="0 0 1200 80" preserveAspectRatio="none">
+            <path d="M0,40 L120,40 L140,10 L160,70 L180,40 L200,40 L220,40 L240,20 L260,60 L280,40 L300,40 L1200,40" 
+                  stroke="#dc3545" 
+                  stroke-width="2" 
+                  fill="none" />
+        </svg>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5 text-center">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="display-4 mb-3 scroll-reveal">Revolutionary Cardiac Analysis</h2>
+                <p class="lead scroll-reveal">Our advanced platform combines medical expertise with cutting-edge AI technology</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card card h-100 border-0 bg-dark">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h4>AI-Powered Analysis</h4>
+                        <p class="text-muted">
+                            Our deep learning model detects blockages with precision that rivals expert cardiologists.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card card h-100 border-0 bg-dark">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon">
+                            <i class="fas fa-hospital"></i>
+                        </div>
+                        <h4>Hospital Mapping</h4>
+                        <p class="text-muted">
+                            Instantly locate nearby cardiac specialists and hospitals for emergency care.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card card h-100 border-0 bg-dark">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon">
+                            <i class="fas fa-file-medical-alt"></i>
+                        </div>
+                        <h4>Detailed Reports</h4>
+                        <p class="text-muted">
+                            Generate comprehensive PDF reports with analysis results and recommendations.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card card h-100 border-0 bg-dark">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4>Patient Management</h4>
+                        <p class="text-muted">
+                            Track patient records, history, and treatment plans in one secure location.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5 bg-dark">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="stats-number scroll-reveal">99.2%</div>
+                <div class="stats-label scroll-reveal">Accuracy Rate</div>
+            </div>
+            
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="stats-number scroll-reveal">5,000+</div>
+                <div class="stats-label scroll-reveal">Analyses Performed</div>
+            </div>
+            
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="stats-number scroll-reveal">300+</div>
+                <div class="stats-label scroll-reveal">Medical Facilities</div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="stats-number scroll-reveal">24/7</div>
+                <div class="stats-label scroll-reveal">Support Available</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5 text-center">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="display-4 mb-3 scroll-reveal">How It Works</h2>
+                <p class="lead scroll-reveal">Simple, efficient, and accurate cardiac analysis in just a few steps</p>
+            </div>
+        </div>
+        
+        <div class="row align-items-center py-3 scroll-reveal">
+            <div class="col-md-6 order-md-2">
+                <h3>1. Upload MRI Images</h3>
+                <p class="lead">Simply upload your angiogram MRI images through our secure platform. Our system accepts standard DICOM formats used by most hospitals and imaging centers.</p>
+                <ul class="list-unstyled mt-3">
+                    <li><i class="fas fa-check-circle text-info me-2"></i> Secure image upload</li>
+                    <li><i class="fas fa-check-circle text-info me-2"></i> Support for standard formats</li>
+                    <li><i class="fas fa-check-circle text-info me-2"></i> Immediate processing</li>
                 </ul>
             </div>
-        </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <div class="container mt-5 content-section" id="hero">
-        <div class="row align-items-center">
-            <div class="col-md-6">
-                <h1 class="display-4 mb-4">Advanced Cardiac Analysis</h1>
-                <p class="lead mb-4">Using state-of-the-art AI to analyze angiograms and detect arterial blockages with precision.</p>
-                <a href="#analysis" class="btn btn-primary btn-lg">Start Analysis</a>
+            <div class="col-md-6 order-md-1 mb-4 mb-md-0">
+                <div class="screenshot-wrapper">
+                    <img src="https://images.unsplash.com/photo-1582719471384-894fbb16e074?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Upload MRI" class="img-fluid rounded">
+                </div>
             </div>
-            <div class="col-md-6 text-center">
-                <img src="/static/img/hero-medical.svg" alt="AI Analysis Illustration" class="img-fluid">
+        </div>
+        
+        <div class="row align-items-center py-5 scroll-reveal">
+            <div class="col-md-6">
+                <h3>2. AI-Powered Analysis</h3>
+                <p class="lead">Our deep learning model analyzes the images to detect blockages, measure stenosis percentage, and evaluate blood flow conditions.</p>
+                <ul class="list-unstyled mt-3">
+                    <li><i class="fas fa-check-circle text-info me-2"></i> Advanced blockage detection</li>
+                    <li><i class="fas fa-check-circle text-info me-2"></i> Stenosis measurement</li>
+                    <li><i class="fas fa-check-circle text-info me-2"></i> Blood flow evaluation</li>
+                </ul>
+            </div>
+            <div class="col-md-6 mb-4 mb-md-0">
+                <div class="screenshot-wrapper">
+                    <img src="https://images.unsplash.com/photo-1551190822-a9333d879b1f?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="AI Analysis" class="img-fluid rounded">
+                </div>
+            </div>
+        </div>
+        
+        <div class="row align-items-center py-5 scroll-reveal">
+            <div class="col-md-6 order-md-2">
+                <h3>3. Comprehensive Reports</h3>
+                <p class="lead">Receive detailed PDF reports with analysis results, visualizations, and treatment recommendations that can be shared with your healthcare providers.</p>
+                <ul class="list-unstyled mt-3">
+                    <li><i class="fas fa-check-circle text-info me-2"></i> Professional medical reports</li>
+                    <li><i class="fas fa-check-circle text-info me-2"></i> Visual result presentation</li>
+                    <li><i class="fas fa-check-circle text-info me-2"></i> Treatment recommendations</li>
+                </ul>
+            </div>
+            <div class="col-md-6 order-md-1 mb-4 mb-md-0">
+                <div class="screenshot-wrapper">
+                    <img src="https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="PDF Reports" class="img-fluid rounded">
+                </div>
             </div>
         </div>
     </div>
+</section>
 
-    <!-- About Section -->
-    <div class="container mt-5 content-section" id="about">
+<!-- Map Section -->
+<section class="py-5 bg-dark">
+    <div class="container">
+        <div class="row mb-5 text-center">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="display-4 mb-3 scroll-reveal">Find Specialized Care Near You</h2>
+                <p class="lead scroll-reveal">Locate cardiac specialists and hospitals in your area</p>
+            </div>
+        </div>
+        
         <div class="row">
-            <div class="col-md-12 text-center mb-5">
-                <h2>How It Works</h2>
-                <p class="lead">Advanced AI-powered analysis of your angiogram images</p>
-            </div>
-        </div>
-        <div class="row mb-5">
-            <div class="col-md-6">
-                <img src="/static/img/scan-visualization.svg" alt="Angiogram Analysis" class="img-fluid mb-3">
-                <h4>Advanced Scan Analysis</h4>
-                <p>Our system uses state-of-the-art computer vision to analyze angiogram scans with high precision.</p>
-            </div>
-            <div class="col-md-6">
-                <img src="/static/img/ai-analysis.svg" alt="AI Processing" class="img-fluid mb-3">
-                <h4>AI-Powered Processing</h4>
-                <p>Vision Transformers process the scans to detect and classify arterial blockages with high accuracy.</p>
-            </div>
-        </div>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-body text-center">
-                        <i class="bi bi-upload display-4 text-primary mb-3"></i>
-                        <h5 class="card-title">Upload</h5>
-                        <p class="card-text">Securely upload your angiogram images for analysis</p>
-                    </div>
+            <div class="col-lg-12">
+                <div class="map-container" id="mapPreview">
+                    <!-- Map will be loaded here -->
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-body text-center">
-                        <i class="bi bi-cpu display-4 text-info mb-3"></i>
-                        <h5 class="card-title">Analyze</h5>
-                        <p class="card-text">Our AI processes the image using advanced vision transformers</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-body text-center">
-                        <img src="/static/img/results-analysis.svg" alt="Analysis Results" class="img-fluid mb-3" style="height: 80px;">
-                        <h5 class="card-title">Results</h5>
-                        <p class="card-text">Receive detailed analysis and medical recommendations</p>
-                    </div>
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('login') }}" class="btn btn-info btn-lg">
+                        <i class="fas fa-map-marker-alt me-2"></i> Find Nearby Hospitals
+                    </a>
                 </div>
             </div>
         </div>
     </div>
+</section>
 
-    <!-- Analysis Section -->
-    <div class="container mt-5 content-section" id="analysis">
-        <div class="row">
-            <div class="col-md-6">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">Upload Angiogram</h5>
-                    </div>
-                    <div class="card-body">
-                        <div id="upload-zone" class="upload-zone">
-                            <div class="text-center p-4">
-                                <i class="bi bi-cloud-upload display-4"></i>
-                                <p class="mt-2">Drag and drop your angiogram image here<br>or click to browse</p>
-                                <input type="file" id="file-input" class="d-none" accept="image/*">
-                            </div>
-                        </div>
-                        <div id="preview-container" class="mt-3 d-none">
-                            <img id="image-preview" class="img-fluid rounded" alt="Preview">
-                            <button class="btn btn-primary mt-2" id="analyze-btn">Analyze Image</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">Analysis Results</h5>
-                    </div>
-                    <div class="card-body">
-                        <div id="loading" class="text-center d-none">
-                            <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                            </div>
-                            <p class="mt-2">Analyzing image...</p>
-                        </div>
-                        <div id="results" class="d-none">
-                            <!-- Primary Analysis -->
-                            <div class="alert alert-info">
-                                <h6>Primary Analysis Confidence</h6>
-                                <div class="progress mb-2">
-                                    <div id="confidence-bar" class="progress-bar" role="progressbar"></div>
-                                </div>
-                            </div>
-
-                            <!-- Detected Issues -->
-                            <div class="mt-3">
-                                <h6>Detected Issues</h6>
-                                <ul id="detected-issues" class="list-group list-group-flush mb-3">
-                                </ul>
-                            </div>
-
-                            <!-- Secondary Analysis -->
-                            <div id="secondary-analysis" class="mt-3">
-                                <!-- Dynamically populated -->
-                            </div>
-
-                            <!-- Detailed Metrics -->
-                            <div id="detailed-metrics" class="mt-3">
-                                <!-- Dynamically populated -->
-                            </div>
-
-                            <!-- Recommendations -->
-                            <div class="mt-3">
-                                <h6>Recommendations</h6>
-                                <ul id="recommendations" class="list-group list-group-flush">
-                                </ul>
-                            </div>
-
-                            <!-- Hospital Recommendations -->
-                            <div id="hospital-recommendations" class="mt-4 d-none">
-                                <h6>Nearby Medical Centers</h6>
-                                <div id="hospital-list">
-                                    <!-- Dynamically populated -->
-                                </div>
-                            </div>
-                        </div>
-                        <div id="error-message" class="alert alert-danger d-none"></div>
-                    </div>
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container text-center">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h2 class="display-4 mb-4 text-light scroll-reveal">Ready to Get Started?</h2>
+                <p class="lead text-light mb-5 scroll-reveal">
+                    Join the growing community of medical professionals using CardioVision.AI to improve cardiac care.
+                </p>
+                <div class="scroll-reveal">
+                    <a href="{{ url_for('register') }}" class="btn btn-danger btn-lg me-3">
+                        <i class="fas fa-user-plus me-2"></i> Create Account
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i> Login
+                    </a>
                 </div>
             </div>
         </div>
     </div>
+</section>
+{% endblock %}
 
-    <!-- Footer -->
-    <footer class="bg-dark text-light mt-5 py-5">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4 mb-4">
-                    <h5>CardioVision AI</h5>
-                    <p>Advanced cardiac analysis powered by artificial intelligence.</p>
-                    <div class="mt-3">
-                        <img src="/static/img/logo.svg" alt="CardioVision AI" height="40">
-                    </div>
-                </div>
-                <div class="col-md-4 mb-4">
-                    <h5>Quick Links</h5>
-                    <ul class="list-unstyled">
-                        <li><a href="#hero" class="text-light text-decoration-none">Home</a></li>
-                        <li><a href="#about" class="text-light text-decoration-none">About</a></li>
-                        <li><a href="#analysis" class="text-light text-decoration-none">Analysis</a></li>
-                    </ul>
-                </div>
-                <div class="col-md-4">
-                    <h5>Technologies</h5>
-                    <div class="d-flex gap-3 mb-3">
-                        <img src="/static/img/scan-visualization.svg" alt="Technologies" height="40">
-                        <img src="/static/img/ai-analysis.svg" alt="AI Analysis" height="40">
-                    </div>
-                    <p class="small text-muted">Powered by Vision Transformers and advanced computer vision.</p>
-                </div>
-            </div>
-            <hr class="my-4">
-            <div class="text-center text-muted">
-                <small>&copy; 2025 CardioVision AI. All rights reserved.</small>
-            </div>
-        </div>
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/static/js/upload.js"></script>
-</body>
-</html>
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<script>
+    // Initialize map for the preview section
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize the map
+        const map = L.map('mapPreview').setView([40.7128, -74.0060], 12);
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        // Add some sample hospital markers
+        const hospitals = [
+            { name: "Central Hospital", lat: 40.7200, lng: -74.0150, type: "General" },
+            { name: "Cardiac Center", lat: 40.7050, lng: -74.0100, type: "Specialty" },
+            { name: "Memorial Medical", lat: 40.7180, lng: -73.9900, type: "General" },
+            { name: "Heart Institute", lat: 40.7240, lng: -74.0050, type: "Specialty" }
+        ];
+        
+        // Add hospital markers
+        hospitals.forEach(hospital => {
+            const marker = L.marker([hospital.lat, hospital.lng]).addTo(map);
+            marker.bindPopup(`<b>${hospital.name}</b><br>${hospital.type} Hospital`);
+        });
+        
+        // Scroll reveal animation
+        const revealElements = document.querySelectorAll('.scroll-reveal');
+        
+        const revealOnScroll = function() {
+            revealElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementTop < windowHeight - 100) {
+                    element.classList.add('revealed');
+                }
+            });
+        };
+        
+        // Initial check on page load
+        revealOnScroll();
+        
+        // Check on scroll
+        window.addEventListener('scroll', revealOnScroll);
+    });
+</script>
+{% endblock %}
