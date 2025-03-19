@@ -25,8 +25,32 @@ body {
     100% { box-shadow: 0 0 0 0 rgba(13, 202, 240, 0); }
 }
 
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
 .btn-pulse {
     animation: pulseGlow 2s infinite;
+}
+
+.pulse-animation {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+.instruction-list {
+    list-style-type: none;
+    padding-left: 0.5rem;
+}
+
+.instruction-list li {
+    margin-bottom: 0.75rem;
+    transition: transform 0.2s ease;
+}
+
+.instruction-list li:hover {
+    transform: translateX(5px);
 }
 
 .footer {
