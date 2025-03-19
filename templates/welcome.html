@@ -4,372 +4,449 @@
 
 {% block extra_css %}
 <style>
-  .welcome-hero {
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-    border-radius: 10px;
-    padding: 4rem 2rem;
-    margin-bottom: 2rem;
-    position: relative;
-    overflow: hidden;
-  }
-  
-  .welcome-hero::before {
-    content: "";
-    position: absolute;
-    width: 300px;
-    height: 300px;
-    background: rgba(233, 69, 96, 0.1);
-    border-radius: 50%;
-    top: -100px;
-    right: -100px;
-    z-index: 0;
-  }
-  
-  .welcome-hero::after {
-    content: "";
-    position: absolute;
-    width: 200px;
-    height: 200px;
-    background: rgba(46, 196, 182, 0.1);
-    border-radius: 50%;
-    bottom: -50px;
-    left: -50px;
-    z-index: 0;
-  }
-  
-  .welcome-hero h1 {
-    font-size: 3rem;
-    margin-bottom: 1.5rem;
-    position: relative;
-    z-index: 1;
-  }
-  
-  .welcome-hero p {
-    font-size: 1.2rem;
-    opacity: 0.9;
-    max-width: 700px;
-    position: relative;
-    z-index: 1;
-  }
-  
-  .feature-card {
-    border-radius: 10px;
-    padding: 1.5rem;
-    height: 100%;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    position: relative;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  
-  .feature-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-  }
-  
-  .feature-card .icon {
-    font-size: 2.5rem;
-    margin-bottom: 1rem;
-    display: inline-block;
-  }
-  
-  .feature-card h3 {
-    margin-bottom: 1rem;
-    font-size: 1.4rem;
-  }
-  
-  .animated-heart {
-    animation: heartbeat 1.5s ease-in-out infinite;
-    color: #e94560;
-  }
-  
-  @keyframes heartbeat {
-    0% { transform: scale(1); }
-    15% { transform: scale(1.25); }
-    30% { transform: scale(1); }
-    45% { transform: scale(1.25); }
-    60% { transform: scale(1); }
-    100% { transform: scale(1); }
-  }
-  
-  .scroll-indicator {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    animation: bounce 2s infinite;
-    opacity: 0.7;
-    z-index: 10;
-  }
-  
-  @keyframes bounce {
-    0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
-    40% { transform: translateY(-20px) translateX(-50%); }
-    60% { transform: translateY(-10px) translateX(-50%); }
-  }
-  
-  .btn-gradient {
-    background: linear-gradient(135deg, #e94560 0%, #0f3460 100%);
-    border: none;
-    color: white;
-    font-weight: bold;
-    padding: 0.75rem 1.5rem;
-  }
-  
-  .btn-gradient:hover {
-    opacity: 0.9;
-    color: white;
-  }
-  
-  .stats-container {
-    background: rgba(15, 52, 96, 0.3);
-    border-radius: 10px;
-    padding: 2rem;
-    margin: 3rem 0;
-  }
-  
-  .stat-item {
-    text-align: center;
-    padding: 1rem;
-  }
-  
-  .stat-item .number {
-    font-size: 2.5rem;
-    font-weight: bold;
-    color: #e94560;
-    margin-bottom: 0.5rem;
-    font-family: 'Roboto Mono', monospace;
-  }
-  
-  .stat-item .label {
-    opacity: 0.8;
-    font-size: 0.9rem;
-  }
-  
-  .cta-section {
-    background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
-    border-radius: 10px;
-    padding: 3rem 2rem;
-    margin-top: 3rem;
-    text-align: center;
-  }
-  
-  .heart-icon-bg {
-    position: absolute;
-    font-size: 15rem;
-    opacity: 0.03;
-    right: -50px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 0;
-  }
+    .welcome-hero {
+        background: linear-gradient(135deg, var(--bs-dark), #1a1a2e);
+        padding: 7rem 0 4rem;
+        margin-top: -2rem;
+        text-align: center;
+    }
+    
+    .step-section {
+        padding: 5rem 0;
+    }
+    
+    .step-section:nth-child(even) {
+        background-color: rgba(0, 0, 0, 0.1);
+    }
+    
+    .step-number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background-color: var(--bs-info);
+        color: var(--bs-dark);
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 1.5rem;
+    }
+    
+    .step-icon {
+        font-size: 3rem;
+        color: var(--bs-info);
+        margin-bottom: 1.5rem;
+    }
+    
+    .step-card {
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        height: 100%;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .step-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .step-img-container {
+        height: 200px;
+        overflow: hidden;
+    }
+    
+    .step-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    
+    .step-card:hover .step-img {
+        transform: scale(1.1);
+    }
+    
+    .scroll-reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    
+    .scroll-reveal.revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    .benefits-section {
+        background: linear-gradient(135deg, #2d3a50, #121e2f);
+        padding: 5rem 0;
+    }
+    
+    .benefit-icon {
+        font-size: 2.5rem;
+        color: var(--bs-info);
+        margin-bottom: 1rem;
+    }
+    
+    .faq-card {
+        transition: transform 0.3s ease;
+        cursor: pointer;
+        border: none;
+        border-left: 4px solid transparent;
+    }
+    
+    .faq-card:hover {
+        transform: translateX(5px);
+        border-left: 4px solid var(--bs-info);
+    }
+    
+    .faq-icon {
+        transition: transform 0.3s ease;
+    }
+    
+    .faq-card[aria-expanded="true"] .faq-icon {
+        transform: rotate(180deg);
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="welcome-hero text-light text-center">
-  <h1 class="display-4 fw-bold">Welcome to <span class="text-danger">CardioVision</span>.AI</h1>
-  <p class="lead mx-auto">Advanced angiogram blockage detection powered by artificial intelligence. Revolutionizing cardiac care through precision diagnostics and intuitive visualization.</p>
-  <div class="mt-4">
-    <a href="{{ url_for('features') }}" class="btn btn-gradient btn-lg me-2">
-      <i class="fas fa-info-circle me-2"></i> Learn More
-    </a>
-    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
-      <i class="fas fa-sign-in-alt me-2"></i> Get Started
-    </a>
-  </div>
-  <div class="scroll-indicator">
-    <i class="fas fa-arrow-down"></i>
-  </div>
-</div>
+<!-- Hero Section -->
+<section class="welcome-hero">
+    <div class="container">
+        <h1 class="display-4 mb-4 text-light">Welcome to CardioVision.AI</h1>
+        <p class="lead text-light mb-5">
+            Your guided introduction to our advanced cardiac imaging analysis platform
+        </p>
+        <div class="d-flex justify-content-center">
+            <a href="#get-started" class="btn btn-info btn-lg">
+                <i class="fas fa-arrow-down me-2"></i> Get Started
+            </a>
+        </div>
+    </div>
+</section>
 
-<div class="row mb-4">
-  <div class="col-lg-6 mb-4">
-    <div class="card h-100 bg-dark">
-      <div class="card-body position-relative">
-        <i class="fas fa-heartbeat heart-icon-bg"></i>
-        <h2 class="card-title mb-4">Transforming Cardiac Care</h2>
-        <p class="card-text">CardioVision.AI is a state-of-the-art medical imaging platform designed to analyze angiogram images with unprecedented accuracy. Our advanced deep learning algorithms detect blockages in coronary arteries, helping cardiologists make better-informed decisions.</p>
-        <p class="card-text">By combining cutting-edge technology with medical expertise, we're revolutionizing how cardiac conditions are diagnosed and treated. Early detection leads to better outcomes and can potentially save lives.</p>
-      </div>
+<!-- Get Started Section -->
+<section id="get-started" class="step-section">
+    <div class="container">
+        <div class="row mb-5 text-center">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="display-5 mb-3 scroll-reveal">Getting Started</h2>
+                <p class="lead scroll-reveal">
+                    Follow these simple steps to begin using CardioVision.AI for cardiac analysis
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card step-card bg-dark">
+                    <div class="step-img-container">
+                        <img src="https://images.unsplash.com/photo-1553877522-43269d4ea984?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Create Account" class="step-img">
+                    </div>
+                    <div class="card-body p-4 text-center">
+                        <div class="step-number mx-auto">1</div>
+                        <h3>Create an Account</h3>
+                        <p class="text-muted">
+                            Sign up with your email and create a secure password to access the platform.
+                        </p>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-info mt-3">
+                            <i class="fas fa-user-plus me-2"></i> Register Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card step-card bg-dark">
+                    <div class="step-img-container">
+                        <img src="https://images.unsplash.com/photo-1593642634315-48f5414c3ad9?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Upload MRI" class="step-img">
+                    </div>
+                    <div class="card-body p-4 text-center">
+                        <div class="step-number mx-auto">2</div>
+                        <h3>Upload MRI Images</h3>
+                        <p class="text-muted">
+                            Upload angiogram MRI images through our secure platform for analysis.
+                        </p>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-info mt-3">
+                            <i class="fas fa-upload me-2"></i> Start Uploading
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card step-card bg-dark">
+                    <div class="step-img-container">
+                        <img src="https://images.unsplash.com/photo-1551721434-8b94ddff0e6d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="View Results" class="step-img">
+                    </div>
+                    <div class="card-body p-4 text-center">
+                        <div class="step-number mx-auto">3</div>
+                        <h3>Get Results & Reports</h3>
+                        <p class="text-muted">
+                            Receive comprehensive analysis results and downloadable PDF reports.
+                        </p>
+                        <a href="{{ url_for('features') }}" class="btn btn-outline-info mt-3">
+                            <i class="fas fa-file-medical-alt me-2"></i> Learn More
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-  <div class="col-lg-6">
-    <div class="card h-100 bg-dark">
-      <div class="card-body">
-        <h2 class="card-title mb-4">Why Choose CardioVision.AI?</h2>
-        <ul class="list-group list-group-flush bg-transparent">
-          <li class="list-group-item bg-transparent border-light">
-            <i class="fas fa-check-circle text-success me-2"></i> 
-            <strong>High Accuracy:</strong> Our algorithms achieve over 95% accuracy in detecting coronary artery blockages
-          </li>
-          <li class="list-group-item bg-transparent border-light">
-            <i class="fas fa-check-circle text-success me-2"></i> 
-            <strong>Time Efficiency:</strong> Results in seconds rather than hours or days
-          </li>
-          <li class="list-group-item bg-transparent border-light">
-            <i class="fas fa-check-circle text-success me-2"></i> 
-            <strong>User-Friendly:</strong> Intuitive interface designed for medical professionals
-          </li>
-          <li class="list-group-item bg-transparent border-light">
-            <i class="fas fa-check-circle text-success me-2"></i> 
-            <strong>Comprehensive Reports:</strong> Detailed PDF reports for patient records
-          </li>
-          <li class="list-group-item bg-transparent border-light">
-            <i class="fas fa-check-circle text-success me-2"></i> 
-            <strong>Hospital Integration:</strong> Find nearby hospitals with advanced cardiac care
-          </li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</div>
+</section>
 
-<div class="stats-container">
-  <div class="row">
-    <div class="col-md-3 col-6">
-      <div class="stat-item">
-        <div class="number">95%</div>
-        <div class="label">Detection Accuracy</div>
-      </div>
+<!-- How It Works Section -->
+<section class="step-section benefits-section">
+    <div class="container">
+        <div class="row mb-5 text-center">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="display-5 mb-3 text-light scroll-reveal">How It Works</h2>
+                <p class="lead text-light scroll-reveal">
+                    Understanding the technology behind CardioVision.AI
+                </p>
+            </div>
+        </div>
+        
+        <div class="row align-items-center mb-5 scroll-reveal">
+            <div class="col-md-6 mb-4 mb-md-0">
+                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="AI Technology" class="img-fluid rounded shadow">
+            </div>
+            <div class="col-md-6">
+                <div class="step-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3 class="text-light">Advanced AI Analysis</h3>
+                <p class="text-light">
+                    CardioVision.AI uses deep learning algorithms trained on thousands of angiogram images to detect blockages with exceptional accuracy. Our neural network model has been validated against expert cardiologists' diagnoses, achieving a 99.2% accuracy rate.
+                </p>
+                <ul class="list-unstyled mt-3">
+                    <li class="mb-2"><i class="fas fa-check-circle text-info me-2"></i> <span class="text-light">Trained on diverse medical datasets</span></li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-info me-2"></i> <span class="text-light">Identifies subtle patterns invisible to the human eye</span></li>
+                    <li><i class="fas fa-check-circle text-info me-2"></i> <span class="text-light">Continuously improving through machine learning</span></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="row align-items-center mb-5 scroll-reveal">
+            <div class="col-md-6 order-md-2 mb-4 mb-md-0">
+                <img src="https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Medical Reports" class="img-fluid rounded shadow">
+            </div>
+            <div class="col-md-6 order-md-1">
+                <div class="step-icon">
+                    <i class="fas fa-file-medical-alt"></i>
+                </div>
+                <h3 class="text-light">Comprehensive Reporting</h3>
+                <p class="text-light">
+                    Our platform generates detailed medical reports that include not only the analysis results but also visual representations of detected blockages, stenosis percentages, and recommended actions based on severity.
+                </p>
+                <ul class="list-unstyled mt-3">
+                    <li class="mb-2"><i class="fas fa-check-circle text-info me-2"></i> <span class="text-light">Professional-grade PDF reports</span></li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-info me-2"></i> <span class="text-light">Visual analysis with highlighted areas of concern</span></li>
+                    <li><i class="fas fa-check-circle text-info me-2"></i> <span class="text-light">Treatment recommendations based on analysis</span></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="row align-items-center scroll-reveal">
+            <div class="col-md-6 mb-4 mb-md-0">
+                <img src="https://images.unsplash.com/photo-1553481187-be93c21490a9?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Hospital Mapping" class="img-fluid rounded shadow">
+            </div>
+            <div class="col-md-6">
+                <div class="step-icon">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <h3 class="text-light">Location Services</h3>
+                <p class="text-light">
+                    In case of emergency or for follow-up care, our platform provides integrated mapping to help patients locate the nearest cardiac specialists and hospitals. This feature ensures that critical care is always within reach.
+                </p>
+                <ul class="list-unstyled mt-3">
+                    <li class="mb-2"><i class="fas fa-check-circle text-info me-2"></i> <span class="text-light">Real-time mapping of nearby facilities</span></li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-info me-2"></i> <span class="text-light">Specialized cardiac care centers</span></li>
+                    <li><i class="fas fa-check-circle text-info me-2"></i> <span class="text-light">Contact information and directions</span></li>
+                </ul>
+            </div>
+        </div>
     </div>
-    <div class="col-md-3 col-6">
-      <div class="stat-item">
-        <div class="number">3s</div>
-        <div class="label">Processing Time</div>
-      </div>
-    </div>
-    <div class="col-md-3 col-6">
-      <div class="stat-item">
-        <div class="number">500+</div>
-        <div class="label">Hospitals Connected</div>
-      </div>
-    </div>
-    <div class="col-md-3 col-6">
-      <div class="stat-item">
-        <div class="number">24/7</div>
-        <div class="label">System Availability</div>
-      </div>
-    </div>
-  </div>
-</div>
+</section>
 
-<div class="row mb-4">
-  <h2 class="text-center mb-4">Core Features</h2>
-  
-  <div class="col-lg-4 col-md-6 mb-4">
-    <div class="feature-card bg-dark">
-      <div class="icon text-primary">
-        <i class="fas fa-brain"></i>
-      </div>
-      <h3>AI-Powered Analysis</h3>
-      <p>Cutting-edge deep learning algorithms trained on thousands of angiogram images provide medical-grade accuracy in detecting arterial blockages.</p>
+<!-- FAQ Section -->
+<section class="step-section">
+    <div class="container">
+        <div class="row mb-5 text-center">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="display-5 mb-3 scroll-reveal">Frequently Asked Questions</h2>
+                <p class="lead scroll-reveal">
+                    Find answers to common questions about CardioVision.AI
+                </p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="accordion" id="faqAccordion">
+                    <div class="card bg-dark mb-3 faq-card">
+                        <div class="card-header p-3" id="faqOne">
+                            <h4 class="mb-0">
+                                <button class="btn btn-link text-decoration-none text-reset w-100 text-start d-flex justify-content-between" 
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" 
+                                        aria-expanded="true" aria-controls="collapseOne">
+                                    What types of images can CardioVision.AI analyze?
+                                    <i class="fas fa-chevron-down faq-icon"></i>
+                                </button>
+                            </h4>
+                        </div>
+                        <div id="collapseOne" class="collapse show" aria-labelledby="faqOne" data-parent="#faqAccordion">
+                            <div class="card-body">
+                                CardioVision.AI is designed to analyze angiogram MRI images of cardiac blood vessels. Our system works best with standard DICOM format images but also supports common image formats like JPG and PNG when they contain appropriate angiogram imagery. For optimal results, we recommend using high-resolution DICOM images directly from medical imaging equipment.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-dark mb-3 faq-card">
+                        <div class="card-header p-3" id="faqTwo">
+                            <h4 class="mb-0">
+                                <button class="btn btn-link text-decoration-none text-reset w-100 text-start d-flex justify-content-between collapsed" 
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" 
+                                        aria-expanded="false" aria-controls="collapseTwo">
+                                    How accurate is the AI analysis?
+                                    <i class="fas fa-chevron-down faq-icon"></i>
+                                </button>
+                            </h4>
+                        </div>
+                        <div id="collapseTwo" class="collapse" aria-labelledby="faqTwo" data-parent="#faqAccordion">
+                            <div class="card-body">
+                                Our AI model has achieved a 99.2% accuracy rate in detecting and analyzing cardiac blockages when compared to diagnoses made by expert cardiologists. The system has been trained on thousands of diverse angiogram images and continues to improve through ongoing machine learning. However, we always recommend that results be reviewed by qualified medical professionals as part of a comprehensive diagnostic process.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-dark mb-3 faq-card">
+                        <div class="card-header p-3" id="faqThree">
+                            <h4 class="mb-0">
+                                <button class="btn btn-link text-decoration-none text-reset w-100 text-start d-flex justify-content-between collapsed" 
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" 
+                                        aria-expanded="false" aria-controls="collapseThree">
+                                    Is my medical data secure with CardioVision.AI?
+                                    <i class="fas fa-chevron-down faq-icon"></i>
+                                </button>
+                            </h4>
+                        </div>
+                        <div id="collapseThree" class="collapse" aria-labelledby="faqThree" data-parent="#faqAccordion">
+                            <div class="card-body">
+                                Absolutely. CardioVision.AI takes data security extremely seriously. All uploaded images and patient information are encrypted both in transit and at rest. Our platform employs industry-standard security protocols, and we maintain strict access controls. We are committed to compliance with healthcare data protection regulations to ensure your sensitive medical information remains private and secure at all times.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-dark mb-3 faq-card">
+                        <div class="card-header p-3" id="faqFour">
+                            <h4 class="mb-0">
+                                <button class="btn btn-link text-decoration-none text-reset w-100 text-start d-flex justify-content-between collapsed" 
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" 
+                                        aria-expanded="false" aria-controls="collapseFour">
+                                    Can I integrate CardioVision.AI with existing hospital systems?
+                                    <i class="fas fa-chevron-down faq-icon"></i>
+                                </button>
+                            </h4>
+                        </div>
+                        <div id="collapseFour" class="collapse" aria-labelledby="faqFour" data-parent="#faqAccordion">
+                            <div class="card-body">
+                                Yes, CardioVision.AI is designed with interoperability in mind. We offer API integration options that allow seamless connection with hospital information systems (HIS), picture archiving and communication systems (PACS), and electronic health record (EHR) platforms. Our technical team can work with your IT department to ensure smooth integration with your existing medical infrastructure. Please contact our support team for specific integration requirements.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-dark mb-3 faq-card">
+                        <div class="card-header p-3" id="faqFive">
+                            <h4 class="mb-0">
+                                <button class="btn btn-link text-decoration-none text-reset w-100 text-start d-flex justify-content-between collapsed" 
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" 
+                                        aria-expanded="false" aria-controls="collapseFive">
+                                    How long does the analysis process take?
+                                    <i class="fas fa-chevron-down faq-icon"></i>
+                                </button>
+                            </h4>
+                        </div>
+                        <div id="collapseFive" class="collapse" aria-labelledby="faqFive" data-parent="#faqAccordion">
+                            <div class="card-body">
+                                CardioVision.AI's analysis is remarkably fast. Once an image is uploaded, the AI typically completes its analysis within 10-15 seconds. The generation of the complete PDF report may take an additional 5-10 seconds. Total processing time from upload to available results is usually under 30 seconds, allowing for near real-time analysis in clinical settings. Processing time may vary slightly based on image size and complexity.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-  
-  <div class="col-lg-4 col-md-6 mb-4">
-    <div class="feature-card bg-dark">
-      <div class="icon text-danger">
-        <i class="fas fa-heartbeat animated-heart"></i>
-      </div>
-      <h3>Cardiac Visualization</h3>
-      <p>Advanced visualization tools help doctors understand blockage location, severity, and potential treatment options at a glance.</p>
-    </div>
-  </div>
-  
-  <div class="col-lg-4 col-md-6 mb-4">
-    <div class="feature-card bg-dark">
-      <div class="icon text-success">
-        <i class="fas fa-file-medical-alt"></i>
-      </div>
-      <h3>Comprehensive Reports</h3>
-      <p>Generate detailed medical reports with patient information, analysis results, and treatment recommendations in seconds.</p>
-    </div>
-  </div>
-  
-  <div class="col-lg-4 col-md-6 mb-4">
-    <div class="feature-card bg-dark">
-      <div class="icon text-info">
-        <i class="fas fa-hospital"></i>
-      </div>
-      <h3>Hospital Mapping</h3>
-      <p>Locate nearby hospitals with cardiac care facilities based on patient location for quick referrals and emergency situations.</p>
-    </div>
-  </div>
-  
-  <div class="col-lg-4 col-md-6 mb-4">
-    <div class="feature-card bg-dark">
-      <div class="icon text-warning">
-        <i class="fas fa-database"></i>
-      </div>
-      <h3>Patient Records</h3>
-      <p>Securely store and manage patient data with easy search, filter, and export capabilities for efficient record-keeping.</p>
-    </div>
-  </div>
-  
-  <div class="col-lg-4 col-md-6 mb-4">
-    <div class="feature-card bg-dark">
-      <div class="icon" style="color: #e94560;">
-        <i class="fas fa-lock"></i>
-      </div>
-      <h3>Secure & Compliant</h3>
-      <p>Built with security and privacy in mind to protect sensitive patient information and comply with healthcare regulations.</p>
-    </div>
-  </div>
-</div>
+</section>
 
-<div class="cta-section">
-  <h2 class="mb-4">Ready to Transform Cardiac Care?</h2>
-  <p class="mb-4">Join the revolution in cardiac diagnostics and provide your patients with the best care possible.</p>
-  <a href="{{ url_for('register') }}" class="btn btn-gradient btn-lg">
-    <i class="fas fa-user-plus me-2"></i> Register Now
-  </a>
-</div>
+<!-- CTA Section -->
+<section class="step-section benefits-section">
+    <div class="container text-center">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h2 class="display-5 mb-4 text-light scroll-reveal">Ready to Transform Cardiac Care?</h2>
+                <p class="lead text-light mb-5 scroll-reveal">
+                    Start using CardioVision.AI today and experience the future of cardiac imaging analysis.
+                </p>
+                <div class="d-flex justify-content-center flex-wrap gap-3 scroll-reveal">
+                    <a href="{{ url_for('register') }}" class="btn btn-danger btn-lg">
+                        <i class="fas fa-user-plus me-2"></i> Create Account
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i> Login
+                    </a>
+                    <a href="{{ url_for('features') }}" class="btn btn-info btn-lg">
+                        <i class="fas fa-info-circle me-2"></i> Explore Features
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    // Animate stats on scroll
-    const stats = document.querySelectorAll('.number');
-    const statsContainer = document.querySelector('.stats-container');
-    
-    function animateStats() {
-      const triggerBottom = window.innerHeight * 0.8;
-      const containerTop = statsContainer.getBoundingClientRect().top;
-      
-      if (containerTop < triggerBottom) {
-        stats.forEach(stat => {
-          const target = parseFloat(stat.textContent);
-          let current = 0;
-          const increment = target / 40;
-          const timer = setInterval(() => {
-            current += increment;
-            if (current >= target) {
-              clearInterval(timer);
-              stat.textContent = stat.textContent;
-            } else {
-              if (stat.textContent.includes('%')) {
-                stat.textContent = Math.ceil(current) + '%';
-              } else if (stat.textContent.includes('s')) {
-                stat.textContent = Math.ceil(current) + 's';
-              } else if (stat.textContent.includes('+')) {
-                stat.textContent = Math.ceil(current) + '+';
-              } else if (stat.textContent.includes('/')) {
-                stat.textContent = '24/7';
-              } else {
-                stat.textContent = Math.ceil(current);
-              }
-            }
-          }, 30);
-        });
+    document.addEventListener('DOMContentLoaded', function() {
+        // Scroll reveal animation
+        const revealElements = document.querySelectorAll('.scroll-reveal');
         
-        window.removeEventListener('scroll', animateStats);
-      }
-    }
-    
-    window.addEventListener('scroll', animateStats);
-    animateStats(); // Check on page load as well
-  });
+        const revealOnScroll = function() {
+            revealElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementTop < windowHeight - 100) {
+                    element.classList.add('revealed');
+                }
+            });
+        };
+        
+        // Initial check on page load
+        revealOnScroll();
+        
+        // Check on scroll
+        window.addEventListener('scroll', revealOnScroll);
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 70,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    });
 </script>
 {% endblock %}

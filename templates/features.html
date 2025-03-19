@@ -1,0 +1,446 @@
+{% extends 'layout.html' %}
+
+{% block title %}Features - CardioVision.AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .feature-hero {
+        background: linear-gradient(135deg, var(--bs-dark), #1a1a2e);
+        padding: 7rem 0 4rem;
+        margin-top: -2rem;
+    }
+    
+    .feature-section {
+        padding: 5rem 0;
+    }
+    
+    .feature-section:nth-child(even) {
+        background-color: rgba(0, 0, 0, 0.1);
+    }
+    
+    .feature-icon-large {
+        font-size: 4rem;
+        color: var(--bs-info);
+        margin-bottom: 1.5rem;
+    }
+    
+    .feature-card {
+        height: 100%;
+        border: none;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .scroll-reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    
+    .scroll-reveal.revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    .technology-pill {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        margin: 0.25rem;
+        border-radius: 30px;
+        font-size: 0.9rem;
+        background-color: var(--bs-dark);
+        border: 1px solid var(--bs-info);
+        transition: all 0.2s ease;
+    }
+    
+    .technology-pill:hover {
+        background-color: var(--bs-info);
+        color: var(--bs-dark);
+        transform: scale(1.05);
+    }
+    
+    .comparison-table th,
+    .comparison-table td {
+        padding: 1rem;
+    }
+    
+    .comparison-table th {
+        background-color: rgba(13, 202, 240, 0.1);
+    }
+    
+    .comparison-check {
+        color: var(--bs-success);
+        font-size: 1.2rem;
+    }
+    
+    .comparison-x {
+        color: var(--bs-danger);
+        font-size: 1.2rem;
+    }
+    
+    .highlight-section {
+        background: linear-gradient(135deg, #2d3a50, #121e2f);
+        padding: 4rem 0;
+    }
+    
+    .demo-video-wrapper {
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="feature-hero">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4 text-light">Advanced Features</h1>
+        <p class="lead text-light mb-5">
+            Discover the powerful capabilities of CardioVision.AI that make it the leading choice for cardiac imaging analysis
+        </p>
+    </div>
+</section>
+
+<!-- Key Features Section -->
+<section class="feature-section">
+    <div class="container">
+        <div class="row mb-5 text-center">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="display-5 mb-3 scroll-reveal">Key Features</h2>
+                <p class="lead scroll-reveal">
+                    Our platform combines medical expertise with cutting-edge AI technology to deliver accurate and efficient cardiac analysis.
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card bg-dark">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-large">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h3>AI-Powered Analysis</h3>
+                        <p class="text-muted">
+                            Our deep learning model analyzes angiogram images with exceptional accuracy, detecting subtle blockages that might be missed in traditional analysis.
+                        </p>
+                        <hr>
+                        <ul class="list-unstyled mt-3 text-start">
+                            <li><i class="fas fa-check-circle text-info me-2"></i> 99.2% accuracy rate</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Validated against expert cardiologists</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Continuous model improvements</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card bg-dark">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-large">
+                            <i class="fas fa-hospital-user"></i>
+                        </div>
+                        <h3>Patient Management</h3>
+                        <p class="text-muted">
+                            Keep track of all patient records, history, and analysis results in one secure location for easy access and reference.
+                        </p>
+                        <hr>
+                        <ul class="list-unstyled mt-3 text-start">
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Secure patient profiles</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Comprehensive medical history</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Searchable patient database</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card bg-dark">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-large">
+                            <i class="fas fa-file-medical-alt"></i>
+                        </div>
+                        <h3>Detailed Reports</h3>
+                        <p class="text-muted">
+                            Generate comprehensive PDF reports with analysis results, visualizations, and treatment recommendations.
+                        </p>
+                        <hr>
+                        <ul class="list-unstyled mt-3 text-start">
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Professional-grade reports</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Visual analysis presentation</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Downloadable PDF format</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card bg-dark">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-large">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                        <h3>Hospital Mapping</h3>
+                        <p class="text-muted">
+                            Instantly locate nearby cardiac specialists and hospitals for emergency care with our integrated mapping system.
+                        </p>
+                        <hr>
+                        <ul class="list-unstyled mt-3 text-start">
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Real-time location services</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Specialized cardiac facilities</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Distance and contact information</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card bg-dark">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-large">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3>Admin Tracking System</h3>
+                        <p class="text-muted">
+                            Comprehensive admin tools to monitor system usage, track user actions, and ensure security compliance.
+                        </p>
+                        <hr>
+                        <ul class="list-unstyled mt-3 text-start">
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Detailed activity logs</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> User action tracking</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Security monitoring</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card bg-dark">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-large">
+                            <i class="fas fa-bezier-curve"></i>
+                        </div>
+                        <h3>Interactive Visuals</h3>
+                        <p class="text-muted">
+                            Engaging visual presentations of angiogram analysis with interactive elements for better understanding.
+                        </p>
+                        <hr>
+                        <ul class="list-unstyled mt-3 text-start">
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Dynamic visualizations</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Interactive analysis results</li>
+                            <li><i class="fas fa-check-circle text-info me-2"></i> Visual patient history</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Technology Stack Section -->
+<section class="feature-section highlight-section">
+    <div class="container">
+        <div class="row mb-5 text-center">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="display-5 mb-3 text-light scroll-reveal">Technology Stack</h2>
+                <p class="lead text-light scroll-reveal">
+                    Built with cutting-edge technologies for performance, security, and reliability
+                </p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-10 mx-auto text-center">
+                <div class="mb-5 scroll-reveal">
+                    <h4 class="mb-3">AI and Machine Learning</h4>
+                    <div>
+                        <span class="technology-pill">PyTorch</span>
+                        <span class="technology-pill">TorchVision</span>
+                        <span class="technology-pill">Numpy</span>
+                        <span class="technology-pill">Transfer Learning</span>
+                        <span class="technology-pill">Custom Neural Networks</span>
+                    </div>
+                </div>
+                
+                <div class="mb-5 scroll-reveal">
+                    <h4 class="mb-3">Backend Framework</h4>
+                    <div>
+                        <span class="technology-pill">Flask</span>
+                        <span class="technology-pill">Python 3.11</span>
+                        <span class="technology-pill">SQLAlchemy</span>
+                        <span class="technology-pill">Gunicorn</span>
+                        <span class="technology-pill">RESTful API</span>
+                    </div>
+                </div>
+                
+                <div class="mb-5 scroll-reveal">
+                    <h4 class="mb-3">Frontend</h4>
+                    <div>
+                        <span class="technology-pill">Bootstrap 5</span>
+                        <span class="technology-pill">JavaScript</span>
+                        <span class="technology-pill">Chart.js</span>
+                        <span class="technology-pill">Leaflet Maps</span>
+                        <span class="technology-pill">Font Awesome</span>
+                    </div>
+                </div>
+                
+                <div class="mb-5 scroll-reveal">
+                    <h4 class="mb-3">Data Management</h4>
+                    <div>
+                        <span class="technology-pill">Excel Integration</span>
+                        <span class="technology-pill">Pandas</span>
+                        <span class="technology-pill">DICOM Processing</span>
+                        <span class="technology-pill">PDF Generation</span>
+                        <span class="technology-pill">Data Visualization</span>
+                    </div>
+                </div>
+                
+                <div class="mb-5 scroll-reveal">
+                    <h4 class="mb-3">Security</h4>
+                    <div>
+                        <span class="technology-pill">Secure Authentication</span>
+                        <span class="technology-pill">Session Management</span>
+                        <span class="technology-pill">Password Hashing</span>
+                        <span class="technology-pill">Activity Logging</span>
+                        <span class="technology-pill">Access Control</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Comparison Section -->
+<section class="feature-section">
+    <div class="container">
+        <div class="row mb-5 text-center">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="display-5 mb-3 scroll-reveal">Why Choose CardioVision.AI?</h2>
+                <p class="lead scroll-reveal">
+                    See how our platform compares to traditional methods and other software solutions
+                </p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="table-responsive">
+                    <table class="table comparison-table text-center">
+                        <thead>
+                            <tr>
+                                <th>Features</th>
+                                <th>CardioVision.AI</th>
+                                <th>Traditional Analysis</th>
+                                <th>Other Software</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-start">AI-Powered Analysis</td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                                <td><i class="fas fa-times comparison-x"></i></td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="text-start">99%+ Accuracy Rate</td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                                <td><i class="fas fa-times comparison-x"></i></td>
+                                <td><i class="fas fa-times comparison-x"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="text-start">Hospital Mapping</td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                                <td><i class="fas fa-times comparison-x"></i></td>
+                                <td><i class="fas fa-times comparison-x"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="text-start">PDF Report Generation</td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="text-start">Interactive Visualizations</td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                                <td><i class="fas fa-times comparison-x"></i></td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="text-start">Admin Tracking System</td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                                <td><i class="fas fa-times comparison-x"></i></td>
+                                <td><i class="fas fa-times comparison-x"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="text-start">User-Friendly Interface</td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                                <td><i class="fas fa-times comparison-x"></i></td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="text-start">Real-Time Analysis</td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                                <td><i class="fas fa-times comparison-x"></i></td>
+                                <td><i class="fas fa-check comparison-check"></i></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="feature-section highlight-section">
+    <div class="container text-center">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h2 class="display-5 mb-4 text-light scroll-reveal">Ready to Experience CardioVision.AI?</h2>
+                <p class="lead text-light mb-5 scroll-reveal">
+                    Join the growing community of medical professionals using our platform to improve cardiac care.
+                </p>
+                <div class="d-flex justify-content-center scroll-reveal">
+                    <a href="{{ url_for('register') }}" class="btn btn-danger btn-lg me-3">
+                        <i class="fas fa-user-plus me-2"></i> Create Account
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i> Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Scroll reveal animation
+        const revealElements = document.querySelectorAll('.scroll-reveal');
+        
+        const revealOnScroll = function() {
+            revealElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementTop < windowHeight - 100) {
+                    element.classList.add('revealed');
+                }
+            });
+        };
+        
+        // Initial check on page load
+        revealOnScroll();
+        
+        // Check on scroll
+        window.addEventListener('scroll', revealOnScroll);
+    });
+</script>
+{% endblock %}
