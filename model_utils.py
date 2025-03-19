@@ -3,6 +3,8 @@ import logging
 import torch
 import torchvision.transforms as transforms
 from PIL import Image
+import io
+import hashlib
 import random
 import numpy as np
 import cv2
@@ -478,6 +480,11 @@ def analyze_mri_image(image_path):
 
             # Image-based analysis using basic image processing techniques
             image = Image.open(image_path).convert('RGB')
+            # Calculate image hash for consistent results
+            img_bytes = io.BytesIO()
+            image.save(img_bytes, format='PNG')
+            img_hash = hashlib.md5(img_bytes.getvalue()).hexdigest()
+            
             image_array = np.array(image)
 
             # Extract basic image statistics
