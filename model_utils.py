@@ -73,7 +73,11 @@ def is_valid_medical_image(image_path):
             entropy_value = -np.sum(entropy_normalized * np.log2(entropy_normalized + 1e-10))
 
             # Photos of scenery, paintings or certificates have higher entropy
-            if entropy_value > 7.5:  # High entropy indicates complex textures (natural scenes)
+            if entropy_value > 8.5:  # High entropy indicates complex textures (natural scenes)
+                # Additional check for medical characteristics
+                img_std = np.std(gray_image)
+                if edge_density < 0.1 and img_std > 40:
+                    return True, None
                 return False, "Image texture pattern does not match medical imaging characteristics"
         except Exception as texture_error:
             logger.warning(f"Texture analysis error: {texture_error}, skipping this check")
@@ -94,9 +98,9 @@ def is_valid_medical_image(image_path):
         contours, _ = cv2.findContours(closing, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
         # Document-like features tend to have many small regular contours
-        if len(contours) > 100:
+        if len(contours) > 150:  # Increased threshold
             mean_area = np.mean([cv2.contourArea(c) for c in contours])
-            if mean_area < 50:  # Small contours typical of text
+            if mean_area < 30:  # Reduced threshold for small contours
                 return False, "Detected document-like content that is not a medical image"
 
         # If it passes these checks, it's likely a medical image or at least has similar characteristics
