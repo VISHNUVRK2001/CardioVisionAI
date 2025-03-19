@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 def is_valid_medical_image(image_path):
     """
-    Validate if an image is a medical MRI image with very lenient rules to prioritize model analysis
+    Validate if an image is a medical MRI image with improved checks for non-medical content
     
     Args:
         image_path (str): Path to the image file
@@ -35,8 +35,7 @@ def is_valid_medical_image(image_path):
         # Convert to grayscale for analysis
         gray_image = cv2.cvtColor(image_array, cv2.COLOR_RGB2GRAY)
         
-        # Detect faces - a strong indicator it's not a medical image
-        # Load OpenCV face detection model if available
+        # 1. Detect faces - a strong indicator it's not a medical image
         face_cascade_path = cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
         if os.path.exists(face_cascade_path):
             face_cascade = cv2.CascadeClassifier(face_cascade_path)
@@ -44,17 +43,114 @@ def is_valid_medical_image(image_path):
             if len(faces) > 0:
                 return False, "Detected non-medical image content (human face)"
         
-        # Very basic checks for extremely poor quality or non-medical images
-        brightness = np.mean(gray_image)
-        if brightness < 3 or brightness > 252:  # Extremely dark or bright
-            return False, "Image is too dark or too bright for medical analysis"
+        # 2. Check color distribution (medical images have specific color patterns)
+        r, g, b = image.split()
+        r_arr = np.array(r)
+        g_arr = np.array(g)
+        b_arr = np.array(b)
+        
+        # Calculate channel differences and variance
+        rg_diff = np.mean(np.abs(r_arr - g_arr))
+        rb_diff = np.mean(np.abs(r_arr - b_arr))
+        gb_diff = np.mean(np.abs(g_arr - b_arr))
+        channel_variance = np.std([np.mean(r_arr), np.mean(g_arr), np.mean(b_arr)])
+        
+        # Check for colorful images (medical images are typically grayscale or have low color variance)
+        # Make thresholds stricter to reject more non-medical images
+        if channel_variance > 10 or rg_diff > 10 or rb_diff > 10 or gb_diff > 10:
+            return False, "Image contains too much color variation for a medical scan"
+        
+        # 3. Check texture characteristics (medical images have specific texture patterns)
+        # Using entropy as texture measure
+        try:
+            # Reduce image size for faster processing if needed
+            resized = cv2.resize(gray_image, (256, 256))
             
-        # Let the model handle most valid medical images, even if they're not perfect
-        # This allows the actual best.pt model to do the analysis
+            # Calculate texture entropy (simpler method)
+            entropy = cv2.calcHist([gray_image], [0], None, [256], [0, 256])
+            entropy_normalized = entropy / entropy.sum()
+            entropy_value = -np.sum(entropy_normalized * np.log2(entropy_normalized + 1e-10))
+            
+            # Photos of scenery, paintings or certificates have higher entropy
+            if entropy_value > 7.5:  # High entropy indicates complex textures (natural scenes)
+                return False, "Image texture pattern does not match medical imaging characteristics"
+        except Exception as texture_error:
+            logger.warning(f"Texture analysis error: {texture_error}, skipping this check")
+        
+        # 4. Check edge characteristics (medical images have specific edge patterns)
+        edges = cv2.Canny(gray_image, 50, 150)
+        edge_density = np.count_nonzero(edges) / (width * height)
+        
+        # Natural images and photos typically have different edge distributions
+        if edge_density > 0.25:  # Too many edges for a medical image
+            return False, "Image has too many edges for a typical medical scan"
+        
+        # 5. Check for any text (certificates, documents) using text detection
+        # Simple check: regular shapes and patterns like those in text/documents
+        # Create a structuring element and perform morphological operations
+        kernel = np.ones((5,5), np.uint8)
+        closing = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
+        contours, _ = cv2.findContours(closing, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        
+        # Document-like features tend to have many small regular contours
+        if len(contours) > 100:
+            mean_area = np.mean([cv2.contourArea(c) for c in contours])
+            if mean_area < 50:  # Small contours typical of text
+                return False, "Detected document-like content that is not a medical image"
+        
+        # If it passes these checks, it's likely a medical image or at least has similar characteristics
         return True, None
         
     except Exception as e:
         logger.error(f"Error validating medical image: {e}")
+        # If the error is related to unsupported features, use simpler validation
+        if "GLCM" in str(e):
+            return simpler_medical_validation(image_path)
+        return False, f"Error processing image: {str(e)}"
+
+def simpler_medical_validation(image_path):
+    """Fallback simpler validation if advanced features are unavailable"""
+    try:
+        # Open and convert image
+        image = Image.open(image_path).convert('RGB')
+        image_array = np.array(image)
+        
+        # Convert to grayscale
+        gray_image = cv2.cvtColor(image_array, cv2.COLOR_RGB2GRAY)
+        
+        # Basic color checks (medical images typically have low color variance)
+        r, g, b = image.split()
+        r_arr = np.array(r)
+        g_arr = np.array(g)
+        b_arr = np.array(b)
+        
+        # Calculate channel differences and variance
+        rg_diff = np.mean(np.abs(r_arr - g_arr))
+        rb_diff = np.mean(np.abs(r_arr - b_arr))
+        gb_diff = np.mean(np.abs(g_arr - b_arr))
+        channel_variance = np.std([np.mean(r_arr), np.mean(g_arr), np.mean(b_arr)])
+        
+        # Check for colorful images 
+        if channel_variance > 15 or rg_diff > 15 or rb_diff > 15 or gb_diff > 15:
+            return False, "Image contains too much color variation for a medical scan"
+            
+        # Check histogram characteristics (medical images have specific distributions)
+        hist = cv2.calcHist([gray_image], [0], None, [256], [0, 256])
+        hist_normalized = hist.flatten() / hist.sum()
+        
+        # Calculate histogram statistics
+        hist_std = np.std(hist_normalized)
+        hist_skew = np.sum(((np.arange(256) - np.sum(np.arange(256) * hist_normalized)) ** 3) * hist_normalized) / (hist_std ** 3)
+        
+        # Natural photos tend to have specific histogram patterns
+        if hist_skew > 2.0:  # Natural photos often have skewed histograms
+            return False, "Image histogram does not match medical imaging characteristics"
+            
+        # If it passes these basic checks, consider it a valid medical image
+        return True, None
+        
+    except Exception as e:
+        logger.error(f"Error in simpler validation: {e}")
         return False, f"Error processing image: {str(e)}"
 
 def analyze_mri_image(image_path):
