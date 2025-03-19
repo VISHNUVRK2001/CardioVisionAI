@@ -1,1 +1,7 @@
-[]
+[
+    {
+        "id": "a8c6f7c9-d4ff-48f9-b16f-00d6d6ce2b1c",
+        "email": "vishnuradhakrishnan2001@gmail.com",
+        "password": "scrypt:32768:8:1$YyFujEtUh7cZOcrG$2b8f841d111d647079f713ae4cfc2f2f344ba2b0cfcbf008d6bc4f91be94380a7a8bde385f4cecf0afea0e663c9047e0198c70015a034d377d2bb7388f4295b5"
+    }
+]

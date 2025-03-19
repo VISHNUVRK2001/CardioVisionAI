@@ -3,17 +3,26 @@ flask>=3.1.0
 gunicorn>=23.0.0
 flask-sqlalchemy>=3.1.1
 email-validator>=2.2.0
+werkzeug>=3.0.1
+requests>=2.31.0
 
 # Image processing and numerical computations
 numpy>=2.2.3
 pillow>=11.1.0
 
+# Data handling and storage
+pandas>=2.1.1
+openpyxl>=3.1.2
+
+# PDF generation
+fpdf>=1.7.2
+
 # Database connectivity
 psycopg2-binary>=2.9.10
 
-# Web scraping and processing (optional, can be removed if not used)
-trafilatura>=2.0.0
-
-# Optional - for model integration
+# Machine Learning and Deep Learning (for angiogram analysis)
 torch>=2.6.0
 torchvision>=0.21.0
+
+# Web scraping and processing (for hospital data retrieval)
+trafilatura>=2.0.0
