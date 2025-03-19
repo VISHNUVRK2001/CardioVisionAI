@@ -174,7 +174,24 @@ def submit_patient():
         
         # Analyze the MRI image
         try:
+            # Get analysis results which now includes error status
             analysis_result = analyze_mri_image(filepath)
+            
+            # Check if the analysis returned an error
+            if analysis_result.get('error', False):
+                # Display the specific error message from the analysis
+                error_message = analysis_result.get('message', 'Invalid medical image. Please upload a proper MRI scan.')
+                flash(error_message, 'danger')
+                
+                # Log the action
+                log_user_action(
+                    session.get('user_email', 'unknown'), 
+                    f"Failed image analysis: {error_message}", 
+                    patient_id=patient_id, 
+                    status="error"
+                )
+                
+                return redirect(url_for('patient_form'))
             
             # Add analysis result to patient data
             patient_data['analysis_result'] = analysis_result
@@ -190,10 +207,27 @@ def submit_patient():
                 'image_path': filepath
             }
             
+            # Log successful analysis
+            log_user_action(
+                session.get('user_email', 'unknown'), 
+                "Completed MRI analysis", 
+                patient_id=patient_id, 
+                status="success"
+            )
+            
             return redirect(url_for('analysis_result'))
         except Exception as e:
             logger.error(f"Error analyzing MRI image: {e}")
             flash('Error analyzing MRI image. Please try again.', 'danger')
+            
+            # Log the error
+            log_user_action(
+                session.get('user_email', 'unknown'), 
+                f"Error in image analysis: {str(e)}", 
+                patient_id=patient_id, 
+                status="error"
+            )
+            
             return redirect(url_for('patient_form'))
 
 @app.route('/analysis-result')

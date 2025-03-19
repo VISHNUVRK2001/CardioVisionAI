@@ -323,12 +323,28 @@ body {
     background-color: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     transition: all 0.3s ease;
+    color: var(--bs-light);
 }
 
 .form-control:focus, .form-select:focus {
     background-color: rgba(255, 255, 255, 0.1);
     border-color: var(--bs-info);
     box-shadow: 0 0 0 0.25rem rgba(13, 202, 240, 0.25);
+    color: var(--bs-light);
+}
+
+/* Fix for dropdown select option visibility */
+.form-select option {
+    background-color: #212529;
+    color: var(--bs-light);
+}
+
+/* Make select arrows more visible */
+.form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%230dcaf0' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
 }
 
 .form-label {
