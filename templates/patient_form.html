@@ -13,11 +13,18 @@
                 <form id="patient-form" action="{{ url_for('submit_patient') }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
                     <div class="row">
                         <div class="col-md-6">
-                            <h5 class="mb-3">Patient Information</h5>
+                            <h5 class="form-section-title">
+                                <i class="fas fa-user-circle text-info me-2"></i>Patient Information
+                            </h5>
                             
-                            <div class="mb-3">
-                                <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="name" name="name" required>
+                            <div class="mb-4">
+                                <label for="name" class="form-label">
+                                    <i class="fas fa-user text-info me-1"></i> Full Name <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-user text-info"></i></span>
+                                    <input type="text" class="form-control border-start-0" id="name" name="name" required placeholder="Enter patient's full name">
+                                </div>
                                 <div class="invalid-feedback">
                                     Please provide the patient's name.
                                 </div>
@@ -25,9 +32,14 @@
                             
                             <div class="row">
                                 <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label for="age" class="form-label">Age <span class="text-danger">*</span></label>
-                                        <input type="number" class="form-control" id="age" name="age" min="1" max="120" required>
+                                    <div class="mb-4">
+                                        <label for="age" class="form-label">
+                                            <i class="fas fa-birthday-cake text-info me-1"></i> Age <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-birthday-cake text-info"></i></span>
+                                            <input type="number" class="form-control border-start-0" id="age" name="age" min="1" max="120" required placeholder="Age">
+                                        </div>
                                         <div class="invalid-feedback">
                                             Please provide a valid age (1-120).
                                         </div>
@@ -35,14 +47,19 @@
                                 </div>
                                 
                                 <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
-                                        <select class="form-select" id="gender" name="gender" required>
-                                            <option value="" selected disabled>Select gender</option>
-                                            <option value="Male">Male</option>
-                                            <option value="Female">Female</option>
-                                            <option value="Other">Other</option>
-                                        </select>
+                                    <div class="mb-4">
+                                        <label for="gender" class="form-label">
+                                            <i class="fas fa-venus-mars text-info me-1"></i> Gender <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-venus-mars text-info"></i></span>
+                                            <select class="form-select border-start-0" id="gender" name="gender" required>
+                                                <option value="" selected disabled>Select gender</option>
+                                                <option value="Male">Male</option>
+                                                <option value="Female">Female</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                        </div>
                                         <div class="invalid-feedback">
                                             Please select a gender.
                                         </div>

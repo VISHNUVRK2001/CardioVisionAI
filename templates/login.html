@@ -14,24 +14,28 @@
             </div>
             
             <form method="POST" action="{{ url_for('login') }}">
-                <div class="mb-3">
-                    <label for="email" class="form-label">Email address</label>
+                <div class="mb-4">
+                    <label for="email" class="form-label">
+                        <i class="fas fa-envelope text-info"></i> Email address
+                    </label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
-                        <input type="email" class="form-control" id="email" name="email" required autofocus>
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-envelope text-info"></i></span>
+                        <input type="email" class="form-control auth-form-input border-start-0" id="email" name="email" required autofocus placeholder="Enter your email">
                     </div>
                 </div>
                 
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
+                <div class="mb-4">
+                    <label for="password" class="form-label">
+                        <i class="fas fa-lock text-info"></i> Password
+                    </label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                        <input type="password" class="form-control" id="password" name="password" required>
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-lock text-info"></i></span>
+                        <input type="password" class="form-control auth-form-input border-start-0" id="password" name="password" required placeholder="Enter your password">
                     </div>
                 </div>
                 
-                <div class="d-grid gap-2">
-                    <button type="submit" class="btn btn-primary">
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-info auth-button">
                         <i class="fas fa-sign-in-alt me-2"></i>Login
                     </button>
                 </div>
