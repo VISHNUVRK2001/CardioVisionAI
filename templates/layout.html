@@ -20,6 +20,38 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     
     {% block extra_css %}{% endblock %}
+
+    {% if session.get('user_id') %}
+    <!-- Immediate Tab-Close Session Guard -->
+    <script>
+        (function() {
+            const serverToken = "{{ tab_token or '' }}";
+            const isJustLoggedIn = {{ 'true' if just_logged_in else 'false' }};
+            
+            if (!serverToken) return;
+            
+            if (isJustLoggedIn) {
+                // Initial login handoff: bind this browser tab to the active session
+                sessionStorage.setItem('cardiovision_tab_token', serverToken);
+            } else {
+                // Verify this tab's sessionStorage has the active token
+                const clientToken = sessionStorage.getItem('cardiovision_tab_token');
+                if (!clientToken || clientToken !== serverToken) {
+                    // Tab was closed, browser reopened, or opened in an unauthorized new tab
+                    sessionStorage.removeItem('cardiovision_tab_token');
+                    const isRoot = window.location.pathname === '/' || window.location.pathname === '';
+                    const redirectUrl = "{{ url_for('logout') }}?reason=tab_closed" + (isRoot ? "&next=index" : "");
+                    window.location.replace(redirectUrl);
+                }
+            }
+        })();
+    </script>
+    {% else %}
+    <script>
+        // Clear any lingering tab session keys when visitor is not logged in
+        sessionStorage.removeItem('cardiovision_tab_token');
+    </script>
+    {% endif %}
 </head>
 <body>
     <!-- Navigation -->

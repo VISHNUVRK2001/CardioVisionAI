@@ -19,6 +19,23 @@ logger = logging.getLogger(__name__)
 # Initialize Flask app
 app = Flask(__name__)
 app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key")
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE='Lax',
+)
+
+@app.before_request
+def enforce_session_security():
+    session.permanent = False
+
+@app.context_processor
+def inject_session_tab():
+    # Only pop just_logged_in on actual template renders
+    just_logged_in = session.pop('just_logged_in', False)
+    return {
+        'tab_token': session.get('tab_token'),
+        'just_logged_in': just_logged_in
+    }
 
 # Ensure data directory exists
 os.makedirs('data', exist_ok=True)
@@ -44,8 +61,12 @@ def login():
         
         if validate_login(email, password):
             user = get_user(email)
+            session.clear()
             session['user_id'] = user['id']
             session['user_email'] = user['email']
+            session['tab_token'] = str(uuid.uuid4())
+            session['just_logged_in'] = True
+            session.permanent = False
             flash('Login successful!', 'success')
             
             # Log successful login
@@ -103,7 +124,17 @@ def logout():
         log_user_action(user_email, "User logout", status="success")
     
     session.clear()
-    flash('You have been logged out', 'info')
+    
+    reason = request.args.get('reason')
+    next_page = request.args.get('next')
+    
+    if reason == 'tab_closed':
+        flash('Session closed automatically when the tab was closed. Please log in again.', 'info')
+    else:
+        flash('You have been logged out', 'info')
+        
+    if next_page == 'index':
+        return redirect(url_for('index'))
     return redirect(url_for('login'))
 
 @app.route('/home')
