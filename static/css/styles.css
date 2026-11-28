@@ -1382,5 +1382,72 @@ input::-ms-clear {
     background: rgba(56, 189, 248, 0.1);
 }
 
+/* ========================================================= */
+/* FLOATING BACK TO PORTFOLIO BUTTON                          */
+/* ========================================================= */
+.back-to-portfolio-pill {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    z-index: 99990;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background: rgba(11, 17, 33, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 9999px;
+    color: #ffffff !important;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-decoration: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(56, 189, 248, 0.15);
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+}
+
+.back-to-portfolio-pill i {
+    font-size: 0.85rem;
+    color: #38bdf8;
+    transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.back-to-portfolio-pill:hover {
+    background: rgba(15, 23, 42, 0.98);
+    border-color: rgba(56, 189, 248, 0.75);
+    color: #38bdf8 !important;
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.35);
+}
+
+.back-to-portfolio-pill:hover i {
+    transform: translateX(-4px);
+    color: #ffffff;
+}
+
+.back-to-portfolio-pill:active {
+    transform: translateY(-1px) scale(0.99);
+}
+
+@media (max-width: 576px) {
+    .back-to-portfolio-pill {
+        bottom: 16px;
+        left: 16px;
+        padding: 8px 14px;
+        font-size: 0.8rem;
+        gap: 7px;
+    }
+}
+
+@media print {
+    .back-to-portfolio-pill {
+        display: none !important;
+    }
+}
+
+
 
 
