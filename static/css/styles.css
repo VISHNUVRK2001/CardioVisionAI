@@ -655,6 +655,732 @@ body {
     }
     
     #map {
-        height: 300px;
+        height: 350px;
     }
 }
+
+/* Cardiac Map & Hospital Locator Styles */
+.user-location-pin {
+    width: 22px;
+    height: 22px;
+    background: #0dcaf0;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 15px rgba(13, 202, 240, 0.8);
+    position: relative;
+}
+
+.user-location-pin::after {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    right: -6px;
+    bottom: -6px;
+    border: 2px solid #0dcaf0;
+    border-radius: 50%;
+    animation: userPulse 2s infinite ease-out;
+}
+
+@keyframes userPulse {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(2.2); opacity: 0; }
+}
+
+.cardiac-hospital-pin {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #dc3545, #b02a37);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.6);
+    transition: transform 0.2s ease;
+}
+
+.cardiac-hospital-pin:hover {
+    transform: scale(1.2);
+    box-shadow: 0 6px 18px rgba(220, 53, 69, 0.9);
+}
+
+.cardiac-popup .leaflet-popup-content-wrapper {
+    background: #1e2227;
+    color: #e9ecef;
+    border-radius: 10px;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.cardiac-popup .leaflet-popup-tip {
+    background: #1e2227;
+}
+
+.service-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    background: rgba(13, 202, 240, 0.12);
+    color: #0dcaf0;
+    border: 1px solid rgba(13, 202, 240, 0.25);
+    border-radius: 20px;
+    margin-right: 4px;
+    margin-bottom: 4px;
+}
+
+.service-tag.cath-lab {
+    background: rgba(220, 53, 69, 0.15);
+    color: #ff6b6b;
+    border-color: rgba(220, 53, 69, 0.35);
+}
+
+.hospital-card {
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hospital-card.active-hospital {
+    border-color: #0dcaf0 !important;
+    box-shadow: 0 0 15px rgba(13, 202, 240, 0.3) !important;
+}
+
+/* AI Analysis Fullscreen Holographic Loader */
+.ai-loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(10, 15, 24, 0.94);
+    backdrop-filter: blur(12px);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.ai-loader-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.ai-loader-box {
+    background: #141a24;
+    border: 1px solid rgba(13, 202, 240, 0.4);
+    box-shadow: 0 0 50px rgba(13, 202, 240, 0.25), inset 0 0 20px rgba(13, 202, 240, 0.05);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 580px;
+    padding: 2.2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.ai-loader-box::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(13, 202, 240, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* Scanline Animation Over Angiogram Preview */
+.scanner-container {
+    position: relative;
+    display: inline-block;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid rgba(13, 202, 240, 0.5);
+    box-shadow: 0 0 25px rgba(13, 202, 240, 0.3);
+    margin-bottom: 1.5rem;
+}
+
+.scanner-preview-img {
+    max-height: 190px;
+    max-width: 100%;
+    display: block;
+    filter: brightness(0.9) contrast(1.1);
+}
+
+.scanner-laser-beam {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #0dcaf0, #ffffff, #0dcaf0, transparent);
+    box-shadow: 0 0 15px #0dcaf0, 0 0 30px #0dcaf0;
+    animation: scanMotion 2s infinite ease-in-out;
+}
+
+@keyframes scanMotion {
+    0% { top: 0%; opacity: 0.3; }
+    50% { top: 96%; opacity: 1; }
+    100% { top: 0%; opacity: 0.3; }
+}
+
+/* EKG Heartbeat Pulse Waveform */
+.ekg-wrapper {
+    height: 42px;
+    margin: 1rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ekg-svg {
+    width: 100%;
+    height: 38px;
+    stroke: #dc3545;
+    stroke-width: 2.5;
+    fill: none;
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    animation: ekgDraw 2.4s infinite linear;
+}
+
+@keyframes ekgDraw {
+    0% { stroke-dashoffset: 600; }
+    100% { stroke-dashoffset: 0; }
+}
+
+/* Telemetry Step Checklist in Loader */
+.telemetry-steps {
+    text-align: left;
+    background: rgba(8, 12, 18, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: #a0aec0;
+    margin-bottom: 1.4rem;
+}
+
+.telemetry-step {
+    margin-bottom: 0.35rem;
+    transition: all 0.3s ease;
+}
+
+.telemetry-step.active {
+    color: #0dcaf0;
+    font-weight: 600;
+    text-shadow: 0 0 8px rgba(13, 202, 240, 0.6);
+}
+
+.telemetry-step.completed {
+    color: #20c997;
+}
+
+/* Stenosis Percentage Meter on Results Page */
+.stenosis-meter-card {
+    background: linear-gradient(145deg, #161d28, #10151e);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.stenosis-large-value {
+    font-size: 3.6rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -1px;
+}
+
+.stenosis-large-value.severe {
+    color: #ff4d5e;
+    text-shadow: 0 0 30px rgba(220, 53, 69, 0.6);
+}
+
+.stenosis-large-value.moderate {
+    color: #ffc107;
+    text-shadow: 0 0 30px rgba(255, 193, 7, 0.5);
+}
+
+.stenosis-large-value.mild {
+    color: #0dcaf0;
+    text-shadow: 0 0 30px rgba(13, 202, 240, 0.5);
+}
+
+.stenosis-progress-bar {
+    height: 12px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    margin: 1rem 0;
+}
+
+.stenosis-progress-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1.5s cubic-bezier(0.1, 0.8, 0.2, 1);
+}
+
+/* Reference Angiogram Frame */
+.angiogram-hero-frame {
+    background: #0a0d13;
+    border: 2px solid rgba(13, 202, 240, 0.3);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    text-align: center;
+}
+
+.angiogram-hero-img {
+    max-height: 340px;
+    width: auto;
+    max-width: 100%;
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+
+.angiogram-hero-img:hover {
+    transform: scale(1.03);
+}
+
+.vessel-target-crosshair {
+    position: absolute;
+    top: 40%;
+    left: 48%;
+    width: 32px;
+    height: 32px;
+    border: 2px dashed #dc3545;
+    border-radius: 50%;
+    animation: targetPulse 1.8s infinite ease-in-out;
+    pointer-events: none;
+}
+
+@keyframes targetPulse {
+    0% { transform: scale(0.85); opacity: 0.6; }
+    50% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(0.85); opacity: 0.6; }
+}
+
+/* Prescription & Advice Tables on Result */
+.prescription-table {
+    border-collapse: separate;
+    border-spacing: 0 6px;
+}
+
+.prescription-table tr {
+    background: rgba(22, 29, 40, 0.8);
+    transition: transform 0.2s ease;
+}
+
+.prescription-table tr:hover {
+    transform: translateX(4px);
+    background: rgba(30, 40, 55, 0.9);
+}
+
+.prescription-table td, .prescription-table th {
+    border: none;
+    padding: 12px 14px;
+}
+
+.prescription-table tr td:first-child {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+    border-left: 3px solid #0dcaf0;
+}
+
+.prescription-table tr td:last-child {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+/* ========================================================= */
+/* GRAND TITLE CARD / SPLASH SCREEN LOADER (INITIAL LAUNCH)  */
+/* ========================================================= */
+.title-card-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 999999;
+    background: radial-gradient(circle at center, #0a1122 0%, #03060c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.7s ease;
+}
+
+.title-card-overlay.fade-out {
+    opacity: 0;
+    transform: scale(1.04);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.title-card-hud-bg {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+    background-position: center center;
+    mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 30%, transparent 80%);
+    pointer-events: none;
+}
+
+.title-card-scanline {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.8) 50%, transparent 100%);
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.9);
+    animation: titleScanBeam 3s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes titleScanBeam {
+    0% { top: -5%; opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { top: 105%; opacity: 0; }
+}
+
+.title-card-container {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 760px;
+    padding: 2.5rem;
+    animation: titleCardAppear 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes titleCardAppear {
+    0% { opacity: 0; transform: translateY(25px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.title-card-logo-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+}
+
+.title-card-pulse-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(239, 68, 68, 0.4);
+    pointer-events: none;
+}
+
+.title-card-pulse-ring.ring-1 {
+    width: 150px;
+    height: 150px;
+    animation: titlePulseRing 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.title-card-pulse-ring.ring-2 {
+    width: 200px;
+    height: 200px;
+    border-color: rgba(56, 189, 248, 0.3);
+    animation: titlePulseRing 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) 0.7s infinite;
+}
+
+@keyframes titlePulseRing {
+    0% { transform: scale(0.7); opacity: 0.8; }
+    100% { transform: scale(1.6); opacity: 0; }
+}
+
+.title-card-logo-circle {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffffff 0%, #e2e8f0 70%, #94a3b8 100%);
+    box-shadow: 0 0 45px rgba(255, 255, 255, 0.6), 0 0 90px rgba(56, 189, 248, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    animation: titleLogoBeat 1.4s ease-in-out infinite;
+}
+
+@keyframes titleLogoBeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.12); }
+    28% { transform: scale(1.02); }
+    42% { transform: scale(1.18); }
+    70% { transform: scale(1); }
+}
+
+.title-card-logo-icon {
+    font-size: 3.4rem;
+    color: #dc2626;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+}
+
+.title-card-heading {
+    font-size: clamp(2.8rem, 6vw, 4.4rem);
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.8rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+    text-shadow: 0 0 40px rgba(255, 255, 255, 0.4), 0 0 80px rgba(56, 189, 248, 0.35);
+}
+
+.title-card-subheading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    color: #94a3b8;
+    margin-bottom: 2.2rem;
+}
+
+.title-card-status-box {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(12px);
+    max-width: 580px;
+    margin: 0 auto;
+}
+
+.title-progress-bar-bg {
+    width: 100%;
+    height: 7px;
+    background: rgba(30, 41, 59, 0.8);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.title-progress-bar-fill {
+    width: 5%;
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8 0%, #60a5fa 50%, #f43f5e 100%);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+    border-radius: 6px;
+    transition: width 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.title-card-prompt {
+    animation: titlePulseFade 2s ease-in-out infinite;
+}
+
+@keyframes titlePulseFade {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+/* ========================================================= */
+/* MODERN GLASSMORPHIC AUTH CARDS (LOGIN & REGISTER)         */
+/* ========================================================= */
+.modern-auth-wrapper {
+    min-height: calc(100vh - 160px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+}
+
+.modern-auth-card {
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 18px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 35px rgba(56, 189, 248, 0.08);
+    padding: 2.75rem 2.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.modern-auth-card:hover {
+    border-color: rgba(56, 189, 248, 0.4);
+    box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.7), 0 0 45px rgba(56, 189, 248, 0.15);
+}
+
+.modern-auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #38bdf8 0%, #ef4444 100%);
+}
+
+.auth-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+}
+
+.auth-form-input-modern {
+    background: rgba(10, 15, 26, 0.8) !important;
+    border: 1px solid rgba(56, 189, 248, 0.22) !important;
+    color: #f1f5f9 !important;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    transition: all 0.25s ease;
+}
+
+.auth-form-input-modern:focus {
+    background: rgba(15, 23, 42, 0.95) !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+    color: #ffffff !important;
+}
+
+.auth-input-icon {
+    background: rgba(15, 23, 42, 0.9) !important;
+    border: 1px solid rgba(56, 189, 248, 0.22) !important;
+    color: #38bdf8 !important;
+    padding: 0.75rem 1rem;
+}
+
+/* Disable native Windows / Edge / Chromium password reveal icons */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input::-ms-reveal,
+input::-ms-clear {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+.input-group > .auth-form-input-modern:not(:last-child) {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.auth-password-toggle-btn {
+    background: rgba(15, 23, 42, 0.9) !important;
+    border: 1px solid rgba(56, 189, 248, 0.22) !important;
+    border-left: none !important;
+    color: #94a3b8 !important;
+    padding: 0.75rem 1rem !important;
+    border-top-right-radius: 10px !important;
+    border-bottom-right-radius: 10px !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-password-toggle-btn:hover {
+    color: #38bdf8 !important;
+    background: rgba(20, 30, 52, 0.95) !important;
+    border-color: #38bdf8 !important;
+}
+
+.demo-account-pill {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px dashed rgba(56, 189, 248, 0.35);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.demo-account-pill:hover {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: #38bdf8;
+    transform: translateY(-2px);
+}
+
+/* ========================================================= */
+/* CLINICAL DASHBOARD TELEMETRY METRIC CARDS                 */
+/* ========================================================= */
+.metric-telemetry-card {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    backdrop-filter: blur(12px);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.metric-telemetry-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.metric-number-glow {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+/* ========================================================= */
+/* GLOWING NAVBAR & HEADER POLISH                           */
+/* ========================================================= */
+.navbar-clinical {
+    background: rgba(8, 12, 22, 0.88) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.16) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.navbar-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #ffffff !important;
+    text-transform: uppercase;
+}
+
+.nav-link-clinical {
+    color: #94a3b8 !important;
+    font-weight: 500;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.nav-link-clinical:hover, .nav-link-clinical.active {
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.1);
+}
+
+
+

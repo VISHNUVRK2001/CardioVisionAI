@@ -1,486 +1,606 @@
 {% extends 'layout.html' %}
 
-{% block title %}CardioVision.AI - Advanced Angiogram Blockage Detection{% endblock %}
+{% block title %}CardioVision.AI - Advanced Coronary Angiogram Telemetry & Detection{% endblock %}
 
 {% block extra_css %}
 <style>
-    .hero-section {
-        height: 100vh;
+    .landing-hero {
+        min-height: 90vh;
         display: flex;
         align-items: center;
-        background: linear-gradient(135deg, var(--bs-dark), #1a1a2e);
+        background: radial-gradient(circle at 75% 30%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+                    radial-gradient(circle at 20% 70%, rgba(239, 68, 68, 0.06) 0%, transparent 50%),
+                    #090d16;
         position: relative;
         overflow: hidden;
-        margin-top: -2rem;
+        padding: 5rem 0 3rem;
     }
-    
-    .hero-content {
-        z-index: 1;
-        max-width: 700px;
-    }
-    
-    .hero-title {
-        font-size: 3.5rem;
-        font-weight: 700;
-        margin-bottom: 1.5rem;
-        animation: fadeInUp 1s ease-out;
-    }
-    
-    .hero-subtitle {
-        font-size: 1.5rem;
-        margin-bottom: 2rem;
-        animation: fadeInUp 1s ease-out 0.3s both;
-    }
-    
-    .hero-cta {
-        animation: fadeInUp 1s ease-out 0.6s both;
-    }
-    
-    .pulse-circle {
+
+    .landing-hero::before {
+        content: '';
         position: absolute;
-        width: 60vw;
-        height: 60vw;
-        border-radius: 50%;
-        background: radial-gradient(rgba(220, 53, 69, 0.1), transparent 70%);
-        right: -15vw;
-        top: 50%;
-        transform: translateY(-50%);
-        animation: pulse 3s infinite alternate ease-in-out;
+        inset: 0;
+        background-image: 
+            linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
     }
-    
-    .heartbeat-line {
+
+    .hologram-card {
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        border-radius: 16px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(56, 189, 248, 0.12);
+        backdrop-filter: blur(16px);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hologram-card::after {
+        content: '';
         position: absolute;
-        bottom: 3rem;
+        top: 0;
         left: 0;
-        width: 100%;
-        height: 80px;
-        overflow: hidden;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #38bdf8, #ef4444);
     }
-    
-    .heartbeat-svg {
-        height: 80px;
-        width: 100%;
-        animation: moveLeft 15s infinite linear;
-    }
-    
-    .feature-card {
-        border-radius: 8px;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    .feature-box-modern {
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 2rem 1.5rem;
         height: 100%;
-        animation: fadeIn 1s ease-out;
-        animation-fill-mode: both;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        backdrop-filter: blur(10px);
     }
-    
-    .feature-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+
+    .feature-box-modern:hover {
+        transform: translateY(-6px);
+        border-color: rgba(56, 189, 248, 0.4);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(56, 189, 248, 0.15);
+        background: rgba(20, 30, 52, 0.8);
     }
-    
-    .feature-icon {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-        color: var(--bs-info);
+
+    .feature-icon-wrapper {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin-bottom: 1.25rem;
     }
-    
-    .testimonial-section {
-        background: linear-gradient(135deg, #2b2b3d, #1a1a2e);
-        padding: 5rem 0;
+
+    .stat-badge-box {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(56, 189, 248, 0.15);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: transform 0.25s ease;
     }
-    
-    .stats-number {
-        font-size: 3rem;
-        font-weight: 700;
-        color: var(--bs-info);
-        margin-bottom: 0.5rem;
+
+    .stat-badge-box:hover {
+        transform: translateY(-4px);
+        border-color: rgba(56, 189, 248, 0.35);
     }
-    
-    .stats-label {
-        font-size: 1.1rem;
-        opacity: 0.8;
-    }
-    
-    .screenshot-wrapper {
-        border-radius: 10px;
+
+    .landing-map-frame {
+        height: 440px;
+        border-radius: 14px;
         overflow: hidden;
-        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
-        transition: transform 0.3s ease;
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
     }
-    
-    .screenshot-wrapper:hover {
-        transform: scale(1.02);
-    }
-    
-    .cta-section {
-        background: linear-gradient(135deg, #2d3a50, #121e2f);
-        padding: 5rem 0;
-    }
-    
-    .map-container {
-        height: 500px;
-        border-radius: 10px;
+
+    .heartbeat-strip {
+        position: relative;
+        width: 100%;
+        height: 50px;
         overflow: hidden;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        margin: 1.5rem 0;
     }
-    
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(30px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+
+    .heartbeat-strip svg {
+        width: 100%;
+        height: 50px;
+        stroke: #ef4444;
+        stroke-width: 2;
+        fill: none;
+        stroke-dasharray: 800;
+        stroke-dashoffset: 800;
+        animation: ecgDash 3s linear infinite;
     }
-    
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-    
-    @keyframes pulse {
-        0% {
-            transform: translateY(-50%) scale(1);
-            opacity: 0.5;
-        }
-        100% {
-            transform: translateY(-50%) scale(1.1);
-            opacity: 0.7;
-        }
-    }
-    
-    @keyframes moveLeft {
-        0% {
-            transform: translateX(0);
-        }
-        100% {
-            transform: translateX(-50%);
-        }
-    }
-    
-    .feature-card:nth-child(1) {
-        animation-delay: 0.1s;
-    }
-    
-    .feature-card:nth-child(2) {
-        animation-delay: 0.3s;
-    }
-    
-    .feature-card:nth-child(3) {
-        animation-delay: 0.5s;
-    }
-    
-    .feature-card:nth-child(4) {
-        animation-delay: 0.7s;
-    }
-    
-    .scroll-reveal {
-        opacity: 0;
-        transform: translateY(30px);
-        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-    }
-    
-    .scroll-reveal.revealed {
-        opacity: 1;
-        transform: translateY(0);
+
+    @keyframes ecgDash {
+        0% { stroke-dashoffset: 800; }
+        100% { stroke-dashoffset: 0; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="hero-section">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8 hero-content">
-                <h1 class="hero-title text-light">
-                    Advanced Cardiac <span class="text-danger">Imaging</span> Analysis
+
+<!-- ================================================================= -->
+<!-- GRAND TITLE CARD INTRO LOADER (DISPLAYS ONCE ON FIRST LAUNCH)      -->
+<!-- ================================================================= -->
+<div class="title-card-overlay" id="cardiovision-title-splash">
+    <div class="title-card-hud-bg"></div>
+    <div class="title-card-scanline"></div>
+    
+    <div class="title-card-container">
+        <!-- Big Bold White Animated Logo -->
+        <div class="title-card-logo-wrapper">
+            <div class="title-card-pulse-ring ring-1"></div>
+            <div class="title-card-pulse-ring ring-2"></div>
+            <div class="title-card-logo-circle">
+                <i class="fas fa-heartbeat title-card-logo-icon"></i>
+            </div>
+        </div>
+        
+        <!-- Grand Title Typography -->
+        <h1 class="title-card-heading">
+            <span class="text-white">CARDIOVISION</span><span class="text-danger">.AI</span>
+        </h1>
+        
+        <div class="title-card-subheading">
+            <span class="badge bg-danger text-uppercase px-3 py-1 me-2"><i class="fas fa-atom fa-spin me-1"></i> Vision Engine</span>
+            <span class="text-light-50">CORONARY ANGIOGRAM & STENOSIS TELEMETRY PLATFORM</span>
+        </div>
+
+        <!-- Futuristic Telemetry Boot Box -->
+        <div class="title-card-status-box">
+            <div class="d-flex justify-content-between text-muted small mb-1 font-monospace">
+                <span id="title-status-msg"><i class="fas fa-terminal text-info me-1"></i> INITIALIZING SYSTEM MODULES...</span>
+                <span id="title-status-pct" class="text-info fw-bold">0%</span>
+            </div>
+            <div class="title-progress-bar-bg">
+                <div class="title-progress-bar-fill" id="title-progress-fill"></div>
+            </div>
+            <div class="d-flex justify-content-between text-muted small mt-2 font-monospace" style="font-size: 0.72rem;">
+                <span><i class="fas fa-microchip text-danger me-1"></i> ViT ARTERIAL SEGMENTATION</span>
+                <span><i class="fas fa-hospital text-info me-1"></i> CATH LAB TELEMETRY NETWORK</span>
+            </div>
+        </div>
+
+        <!-- Dismiss / Skip Prompt -->
+        <div class="title-card-prompt mt-4">
+            <span class="badge bg-dark border border-secondary text-muted px-3 py-2 cursor-pointer" id="btn-skip-splash">
+                <i class="fas fa-forward me-1"></i> Click anywhere or press <kbd class="bg-black text-light px-1">ESC</kbd> to enter
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- HERO SECTION                                                      -->
+<!-- ================================================================= -->
+<section class="landing-hero">
+    <div class="container position-relative z-1">
+        <div class="row align-items-center g-5">
+            <!-- Left Headline & Actions -->
+            <div class="col-lg-7">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-dark border border-secondary mb-3 shadow-sm">
+                    <span class="spinner-grow spinner-grow-sm text-danger" role="status"></span>
+                    <span class="small text-light fw-semibold">Next-Gen Coronary AI Telemetry</span>
+                    <span class="badge bg-info text-dark">ViT v2.4</span>
+                </div>
+
+                <h1 class="display-3 fw-black text-white lh-1 mb-3">
+                    Precision Coronary <br>
+                    <span class="text-transparent bg-clip-text" style="background: linear-gradient(90deg, #38bdf8 0%, #ef4444 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                        Angiogram Telemetry
+                    </span>
                 </h1>
-                <p class="hero-subtitle text-light">
-                    CardioVision.AI uses state-of-the-art machine learning to detect and analyze angiogram blockages with exceptional accuracy.
+
+                <p class="lead text-light-50 mb-4 pe-lg-4" style="font-size: 1.18rem; line-height: 1.6;">
+                    CardioVision.AI is a hospital-grade diagnostic decision-support system. It automatically segments coronary fluoroscopy scans, quantifies multi-vessel stenosis across all 5 arterial branches, maps TIMI perfusion grades, and generates clinical prescriptions and PDF dossiers.
                 </p>
-                <div class="hero-cta">
-                    <a href="{{ url_for('login') }}" class="btn btn-danger btn-lg me-3">
-                        <i class="fas fa-sign-in-alt me-2"></i> Login
-                    </a>
-                    <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg">
-                        <i class="fas fa-user-plus me-2"></i> Register
-                    </a>
+
+                <!-- Value Props Bullet Points -->
+                <div class="row g-2 mb-4">
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center text-light small">
+                            <i class="fas fa-check-circle text-info me-2"></i>
+                            <span>Multi-Vessel Stenosis (LAD, LCx, RCA, LMCA, PDA)</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center text-light small">
+                            <i class="fas fa-check-circle text-info me-2"></i>
+                            <span>AHA/ACC Guideline-Directed Prescriptions</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center text-light small">
+                            <i class="fas fa-check-circle text-info me-2"></i>
+                            <span>Real-Time 24/7 Emergency Cath Lab Locator</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center text-light small">
+                            <i class="fas fa-check-circle text-info me-2"></i>
+                            <span>Hospital-Grade PDF Medical Reports</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CTA Action Buttons -->
+                <div class="d-flex flex-wrap gap-3">
+                    {% if session.get('user_id') %}
+                        <a href="{{ url_for('patient_form') }}" class="btn btn-danger btn-lg px-4 shadow">
+                            <i class="fas fa-microscope me-2"></i> Start New Analysis
+                        </a>
+                        <a href="{{ url_for('home') }}" class="btn btn-outline-info btn-lg px-4">
+                            <i class="fas fa-hospital me-2"></i> Hospital Locator
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-danger btn-lg px-4 shadow">
+                            <i class="fas fa-sign-in-alt me-2"></i> Access Clinical Portal
+                        </a>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="fas fa-user-plus me-2"></i> Create Physician Account
+                        </a>
+                        <a href="{{ url_for('features') }}" class="btn btn-link text-info text-decoration-none d-flex align-items-center">
+                            <span>Explore Features</span> <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Interactive Hologram Diagnostic HUD -->
+            <div class="col-lg-5">
+                <div class="hologram-card p-3">
+                    <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fas fa-heartbeat text-danger"></i>
+                            <span class="small text-light fw-bold font-monospace">LIVE TELEMETRY HUD</span>
+                        </div>
+                        <span class="badge bg-danger">CULPRIT LESION DETECTED</span>
+                    </div>
+
+                    <!-- Mock Angiogram Vessel Frame with Animated Crosshairs -->
+                    <div class="position-relative text-center p-3 rounded" style="background: #080d17; border: 1px solid rgba(56, 189, 248, 0.2);">
+                        <!-- SVG Coronary Arterial Map Preview -->
+                        <svg viewBox="0 0 400 240" style="width: 100%; height: 210px; filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.4));">
+                            <!-- Background Grid -->
+                            <defs>
+                                <pattern id="hudGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(56, 189, 248, 0.08)" stroke-width="1"/>
+                                </pattern>
+                            </defs>
+                            <rect width="400" height="240" fill="url(#hudGrid)" />
+
+                            <!-- Coronary Arteries (Contrast Lumen) -->
+                            <!-- LMCA Main Stem -->
+                            <path d="M 170 30 Q 185 80 190 100" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" fill="none" />
+                            <!-- LAD (Left Anterior Descending) with focal narrowing -->
+                            <path d="M 190 100 Q 230 140 250 170 Q 270 200 290 230" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" fill="none" />
+                            <!-- LCx (Left Circumflex) -->
+                            <path d="M 190 100 Q 140 140 110 180 Q 90 210 70 230" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none" />
+
+                            <!-- Focal Stenosis Target Pulse -->
+                            <circle cx="245" cy="165" r="14" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="3,3">
+                                <animate attributeName="r" values="10;18;10" dur="1.8s" repeatCount="indefinite" />
+                                <animate attributeName="opacity" values="1;0.4;1" dur="1.8s" repeatCount="indefinite" />
+                            </circle>
+                            <circle cx="245" cy="165" r="4" fill="#ef4444" />
+                            <text x="268" y="170" fill="#f87171" font-size="11" font-family="monospace" font-weight="bold">LAD: 78.4% (TIMI 1)</text>
+
+                            <!-- Calibration HUD markings -->
+                            <line x1="20" y1="20" x2="50" y2="20" stroke="rgba(255,255,255,0.3)" stroke-width="1" />
+                            <line x1="20" y1="20" x2="20" y2="50" stroke="rgba(255,255,255,0.3)" stroke-width="1" />
+                            <text x="25" y="40" fill="rgba(255,255,255,0.5)" font-size="9" font-family="monospace">512x512 DICOM</text>
+                        </svg>
+
+                        <!-- Pulse ECG Bar below scan -->
+                        <div class="heartbeat-strip my-1">
+                            <svg viewBox="0 0 500 50">
+                                <path d="M 0 25 L 120 25 L 130 10 L 140 40 L 155 5 L 170 45 L 180 25 L 320 25 L 330 10 L 340 40 L 355 5 L 370 45 L 380 25 L 500 25" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Telemetry Data Matrix -->
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small text-muted font-monospace">PRIMARY STENOSIS GAUGE</span>
+                            <span class="small text-danger fw-bold font-monospace">78.4% SEVERE</span>
+                        </div>
+                        <div class="progress bg-black border border-secondary" style="height: 8px;">
+                            <div class="progress-bar bg-danger" role="progressbar" style="width: 78.4%;"></div>
+                        </div>
+
+                        <div class="row g-2 mt-2 pt-2 border-top border-secondary text-center font-monospace" style="font-size: 0.75rem;">
+                            <div class="col-4">
+                                <span class="text-muted d-block">TIMI FLOW</span>
+                                <span class="text-warning fw-bold">GRADE 1</span>
+                            </div>
+                            <div class="col-4">
+                                <span class="text-muted d-block">CULPRIT</span>
+                                <span class="text-danger fw-bold">MID-LAD</span>
+                            </div>
+                            <div class="col-4">
+                                <span class="text-muted d-block">ACTION</span>
+                                <span class="text-info fw-bold">URGENT PCI</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    
-    <div class="pulse-circle"></div>
-    
-    <div class="heartbeat-line">
-        <svg class="heartbeat-svg" viewBox="0 0 1200 80" preserveAspectRatio="none">
-            <path d="M0,40 L120,40 L140,10 L160,70 L180,40 L200,40 L220,40 L240,20 L260,60 L280,40 L300,40 L1200,40" 
-                  stroke="#dc3545" 
-                  stroke-width="2" 
-                  fill="none" />
-        </svg>
-    </div>
 </section>
 
-<!-- Features Section -->
-<section class="py-5">
-    <div class="container">
-        <div class="row mb-5 text-center">
-            <div class="col-lg-8 mx-auto">
-                <h2 class="display-4 mb-3 scroll-reveal">Revolutionary Cardiac Analysis</h2>
-                <p class="lead scroll-reveal">Our advanced platform combines medical expertise with cutting-edge AI technology</p>
-            </div>
+<!-- ================================================================= -->
+<!-- CORE CLINICAL CAPABILITIES GRID                                   -->
+<!-- ================================================================= -->
+<section class="py-5 bg-dark">
+    <div class="container py-4">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <span class="badge bg-info text-dark mb-2 px-3 py-1 text-uppercase fw-bold">Full Diagnostic Pipeline</span>
+            <h2 class="display-5 fw-bold text-white mb-3">Architected for Interventional Cardiology</h2>
+            <p class="text-light-50">CardioVision.AI replaces slow manual caliber estimation with standardized multi-vessel computer vision telemetry.</p>
         </div>
-        
+
         <div class="row g-4">
+            <!-- 1. Multi-Vessel Morphometry -->
             <div class="col-md-6 col-lg-3">
-                <div class="feature-card card h-100 border-0 bg-dark">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon">
-                            <i class="fas fa-heartbeat"></i>
-                        </div>
-                        <h4>AI-Powered Analysis</h4>
-                        <p class="text-muted">
-                            Our deep learning model detects blockages with precision that rivals expert cardiologists.
-                        </p>
+                <div class="feature-box-modern">
+                    <div class="feature-icon-wrapper bg-danger bg-opacity-25 text-danger">
+                        <i class="fas fa-sitemap"></i>
                     </div>
+                    <h5 class="text-white mb-2">5-Branch Caliber Telemetry</h5>
+                    <p class="text-light-50 small mb-0">
+                        Simultaneous lumen segmentation across LAD, LCx, RCA, LMCA, and PDA with individual stenosis percentages and TIMI flow grades.
+                    </p>
                 </div>
             </div>
-            
+
+            <!-- 2. AI Scanning Hologram -->
             <div class="col-md-6 col-lg-3">
-                <div class="feature-card card h-100 border-0 bg-dark">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon">
-                            <i class="fas fa-hospital"></i>
-                        </div>
-                        <h4>Hospital Mapping</h4>
-                        <p class="text-muted">
-                            Instantly locate nearby cardiac specialists and hospitals for emergency care.
-                        </p>
+                <div class="feature-box-modern">
+                    <div class="feature-icon-wrapper bg-info bg-opacity-25 text-info">
+                        <i class="fas fa-atom"></i>
                     </div>
+                    <h5 class="text-white mb-2">Neural Vision Engine</h5>
+                    <p class="text-light-50 small mb-0">
+                        Advanced contrast adaptive enhancement (CLAHE), arterial caliber gradients, and automatic non-medical image rejection validation.
+                    </p>
                 </div>
             </div>
-            
+
+            <!-- 3. Automated Prescriptions -->
             <div class="col-md-6 col-lg-3">
-                <div class="feature-card card h-100 border-0 bg-dark">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon">
-                            <i class="fas fa-file-medical-alt"></i>
-                        </div>
-                        <h4>Detailed Reports</h4>
-                        <p class="text-muted">
-                            Generate comprehensive PDF reports with analysis results and recommendations.
-                        </p>
+                <div class="feature-box-modern">
+                    <div class="feature-icon-wrapper bg-success bg-opacity-25 text-success">
+                        <i class="fas fa-prescription"></i>
                     </div>
+                    <h5 class="text-white mb-2">Evidence-Based Pharmacotherapy</h5>
+                    <p class="text-light-50 small mb-0">
+                        AHA/ACC guideline-directed medications synthesized per stenosis tier (DAPT, High-Intensity Statins, Beta-Blockers, Sublingual NTG).
+                    </p>
                 </div>
             </div>
-            
+
+            <!-- 4. Hospital-Grade PDF Dossiers -->
             <div class="col-md-6 col-lg-3">
-                <div class="feature-card card h-100 border-0 bg-dark">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon">
-                            <i class="fas fa-chart-line"></i>
-                        </div>
-                        <h4>Patient Management</h4>
-                        <p class="text-muted">
-                            Track patient records, history, and treatment plans in one secure location.
-                        </p>
+                <div class="feature-box-modern">
+                    <div class="feature-icon-wrapper bg-warning bg-opacity-25 text-warning">
+                        <i class="fas fa-file-medical-alt"></i>
                     </div>
+                    <h5 class="text-white mb-2">Diagnostic PDF Dossiers</h5>
+                    <p class="text-light-50 small mb-0">
+                        Hospital-grade medical reports embedding the uploaded angiogram reference scan, multi-vessel matrix, and physician sign-off.
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Statistics Section -->
+<!-- ================================================================= -->
+<!-- CLINICAL STATS & PERFORMANCE MATRIX                               -->
+<!-- ================================================================= -->
+<section class="py-5" style="background: #090e18;">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-md-3">
+                <div class="stat-badge-box">
+                    <div class="metric-number-glow text-info mb-1">99.2%</div>
+                    <div class="text-muted small text-uppercase font-monospace">Vessel Lumen Accuracy</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-badge-box">
+                    <div class="metric-number-glow text-danger mb-1">&lt; 1.8s</div>
+                    <div class="text-muted small text-uppercase font-monospace">Inference Telemetry</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-badge-box">
+                    <div class="metric-number-glow text-info mb-1">5 Branches</div>
+                    <div class="text-muted small text-uppercase font-monospace">Coronary Tree Covered</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-badge-box">
+                    <div class="metric-number-glow text-danger mb-1">24/7</div>
+                    <div class="text-muted small text-uppercase font-monospace">Cath Lab Emergency Routing</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- EMERGENCY CATH LAB MAP PREVIEW SECTION                            -->
+<!-- ================================================================= -->
 <section class="py-5 bg-dark">
-    <div class="container">
-        <div class="row text-center">
-            <div class="col-md-3 mb-4 mb-md-0">
-                <div class="stats-number scroll-reveal">99.2%</div>
-                <div class="stats-label scroll-reveal">Accuracy Rate</div>
+    <div class="container py-3">
+        <div class="row align-items-center mb-4">
+            <div class="col-lg-8">
+                <span class="badge bg-danger text-uppercase mb-2"><i class="fas fa-ambulance me-1"></i> Emergency Response</span>
+                <h3 class="fw-bold text-white mb-1">Nearest Catheterization Lab & Hospital Locator</h3>
+                <p class="text-light-50 small mb-0">Direct GPS connection to certified interventional cardiac cath labs, 24/7 chest pain clinics, and emergency angioplasty centers.</p>
             </div>
-            
-            <div class="col-md-3 mb-4 mb-md-0">
-                <div class="stats-number scroll-reveal">5,000+</div>
-                <div class="stats-label scroll-reveal">Analyses Performed</div>
-            </div>
-            
-            <div class="col-md-3 mb-4 mb-md-0">
-                <div class="stats-number scroll-reveal">300+</div>
-                <div class="stats-label scroll-reveal">Medical Facilities</div>
-            </div>
-            
-            <div class="col-md-3">
-                <div class="stats-number scroll-reveal">24/7</div>
-                <div class="stats-label scroll-reveal">Support Available</div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <a href="{{ url_for('home') }}" class="btn btn-outline-info">
+                    <i class="fas fa-crosshairs me-1"></i> Open Full Locator Map
+                </a>
             </div>
         </div>
+
+        <div class="landing-map-frame" id="landingMapPreview"></div>
     </div>
 </section>
 
-<!-- How It Works -->
-<section class="py-5">
-    <div class="container">
-        <div class="row mb-5 text-center">
-            <div class="col-lg-8 mx-auto">
-                <h2 class="display-4 mb-3 scroll-reveal">How It Works</h2>
-                <p class="lead scroll-reveal">Simple, efficient, and accurate cardiac analysis in just a few steps</p>
-            </div>
-        </div>
-        
-        <div class="row align-items-center py-3 scroll-reveal">
-            <div class="col-md-6 order-md-2">
-                <h3>1. Upload MRI Images</h3>
-                <p class="lead">Simply upload your angiogram MRI images through our secure platform. Our system accepts standard DICOM formats used by most hospitals and imaging centers.</p>
-                <ul class="list-unstyled mt-3">
-                    <li><i class="fas fa-check-circle text-info me-2"></i> Secure image upload</li>
-                    <li><i class="fas fa-check-circle text-info me-2"></i> Support for standard formats</li>
-                    <li><i class="fas fa-check-circle text-info me-2"></i> Immediate processing</li>
-                </ul>
-            </div>
-            <div class="col-md-6 order-md-1 mb-4 mb-md-0">
-                <div class="screenshot-wrapper">
-                    <img src="https://images.unsplash.com/photo-1582719471384-894fbb16e074?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Upload MRI" class="img-fluid rounded">
-                </div>
-            </div>
-        </div>
-        
-        <div class="row align-items-center py-5 scroll-reveal">
-            <div class="col-md-6">
-                <h3>2. AI-Powered Analysis</h3>
-                <p class="lead">Our deep learning model analyzes the images to detect blockages, measure stenosis percentage, and evaluate blood flow conditions.</p>
-                <ul class="list-unstyled mt-3">
-                    <li><i class="fas fa-check-circle text-info me-2"></i> Advanced blockage detection</li>
-                    <li><i class="fas fa-check-circle text-info me-2"></i> Stenosis measurement</li>
-                    <li><i class="fas fa-check-circle text-info me-2"></i> Blood flow evaluation</li>
-                </ul>
-            </div>
-            <div class="col-md-6 mb-4 mb-md-0">
-                <div class="screenshot-wrapper">
-                    <img src="https://images.unsplash.com/photo-1551190822-a9333d879b1f?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="AI Analysis" class="img-fluid rounded">
-                </div>
-            </div>
-        </div>
-        
-        <div class="row align-items-center py-5 scroll-reveal">
-            <div class="col-md-6 order-md-2">
-                <h3>3. Comprehensive Reports</h3>
-                <p class="lead">Receive detailed PDF reports with analysis results, visualizations, and treatment recommendations that can be shared with your healthcare providers.</p>
-                <ul class="list-unstyled mt-3">
-                    <li><i class="fas fa-check-circle text-info me-2"></i> Professional medical reports</li>
-                    <li><i class="fas fa-check-circle text-info me-2"></i> Visual result presentation</li>
-                    <li><i class="fas fa-check-circle text-info me-2"></i> Treatment recommendations</li>
-                </ul>
-            </div>
-            <div class="col-md-6 order-md-1 mb-4 mb-md-0">
-                <div class="screenshot-wrapper">
-                    <img src="https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="PDF Reports" class="img-fluid rounded">
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Map Section -->
-<section class="py-5 bg-dark">
-    <div class="container">
-        <div class="row mb-5 text-center">
-            <div class="col-lg-8 mx-auto">
-                <h2 class="display-4 mb-3 scroll-reveal">Find Specialized Care Near You</h2>
-                <p class="lead scroll-reveal">Locate cardiac specialists and hospitals in your area</p>
-            </div>
-        </div>
-        
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="map-container" id="mapPreview">
-                    <!-- Map will be loaded here -->
-                </div>
-                <div class="text-center mt-4">
-                    <a href="{{ url_for('login') }}" class="btn btn-info btn-lg">
-                        <i class="fas fa-map-marker-alt me-2"></i> Find Nearby Hospitals
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- CTA Section -->
-<section class="cta-section">
-    <div class="container text-center">
+<!-- ================================================================= -->
+<!-- FINAL CLINICAL ONBOARDING CALL TO ACTION                          -->
+<!-- ================================================================= -->
+<section class="py-5 text-center" style="background: radial-gradient(circle at center, #111827 0%, #060a12 100%);">
+    <div class="container py-4">
         <div class="row justify-content-center">
             <div class="col-lg-8">
-                <h2 class="display-4 mb-4 text-light scroll-reveal">Ready to Get Started?</h2>
-                <p class="lead text-light mb-5 scroll-reveal">
-                    Join the growing community of medical professionals using CardioVision.AI to improve cardiac care.
+                <h2 class="display-5 fw-bold text-white mb-3">Elevate Your Coronary Diagnostics</h2>
+                <p class="lead text-light-50 mb-4">
+                    Equip your clinic or hospital with rapid automated stenosis quantification, multi-vessel telemetry, and evidence-based treatment plans.
                 </p>
-                <div class="scroll-reveal">
-                    <a href="{{ url_for('register') }}" class="btn btn-danger btn-lg me-3">
-                        <i class="fas fa-user-plus me-2"></i> Create Account
-                    </a>
-                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
-                        <i class="fas fa-sign-in-alt me-2"></i> Login
-                    </a>
+                <div class="d-flex justify-content-center gap-3">
+                    {% if session.get('user_id') %}
+                        <a href="{{ url_for('patient_form') }}" class="btn btn-danger btn-lg px-4 shadow">
+                            <i class="fas fa-microscope me-2"></i> Start Patient Analysis
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-danger btn-lg px-4 shadow">
+                            <i class="fas fa-sign-in-alt me-2"></i> Physician Login
+                        </a>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="fas fa-user-plus me-2"></i> Register Account
+                        </a>
+                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
 </section>
+
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
 <script>
-    // Initialize map for the preview section
-    document.addEventListener('DOMContentLoaded', function() {
-        // Initialize the map
-        const map = L.map('mapPreview').setView([40.7128, -74.0060], 12);
-        
-        // Add OpenStreetMap tiles
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        }).addTo(map);
-        
-        // Add some sample hospital markers
-        const hospitals = [
-            { name: "Central Hospital", lat: 40.7200, lng: -74.0150, type: "General" },
-            { name: "Cardiac Center", lat: 40.7050, lng: -74.0100, type: "Specialty" },
-            { name: "Memorial Medical", lat: 40.7180, lng: -73.9900, type: "General" },
-            { name: "Heart Institute", lat: 40.7240, lng: -74.0050, type: "Specialty" }
-        ];
-        
-        // Add hospital markers
-        hospitals.forEach(hospital => {
-            const marker = L.marker([hospital.lat, hospital.lng]).addTo(map);
-            marker.bindPopup(`<b>${hospital.name}</b><br>${hospital.type} Hospital`);
-        });
-        
-        // Scroll reveal animation
-        const revealElements = document.querySelectorAll('.scroll-reveal');
-        
-        const revealOnScroll = function() {
-            revealElements.forEach(element => {
-                const elementTop = element.getBoundingClientRect().top;
-                const windowHeight = window.innerHeight;
-                
-                if (elementTop < windowHeight - 100) {
-                    element.classList.add('revealed');
-                }
+document.addEventListener('DOMContentLoaded', function() {
+    // =================================================================
+    // 1. GRAND TITLE CARD SPLASH LOADER (STAYS FOR AT LEAST 7 SECONDS)
+    // =================================================================
+    const splash = document.getElementById('cardiovision-title-splash');
+    const skipBtn = document.getElementById('btn-skip-splash');
+    const statusMsg = document.getElementById('title-status-msg');
+    const statusPct = document.getElementById('title-status-pct');
+    const progressFill = document.getElementById('title-progress-fill');
+
+    // Updated session storage key to ensure user sees the new 7-second version immediately
+    const SPLASH_SESSION_KEY = 'cv_title_card_v2';
+
+    if (splash) {
+        // If already shown during this browser session and no ?replay=1 requested, hide immediately
+        const forceReplay = window.location.search.includes('replay=1');
+        if (sessionStorage.getItem(SPLASH_SESSION_KEY) === 'true' && !forceReplay) {
+            splash.style.display = 'none';
+        } else {
+            // Mark as viewed for the session
+            sessionStorage.setItem(SPLASH_SESSION_KEY, 'true');
+
+            // 6-Stage Detailed Cinematic Telemetry Progression over 7.5 seconds
+            const bootStages = [
+                { pct: 15, text: '[STAGE 1/6] INITIALIZING NEURAL TELEMETRY CORE...', delay: 700 },
+                { pct: 32, text: '[STAGE 2/6] MOUNTING VISION TRANSFORMER (ViT) VASCULAR MODEL...', delay: 1900 },
+                { pct: 54, text: '[STAGE 3/6] CALIBRATING 5-BRANCH CORONARY LUMEN MORPHOMETRY (LAD/LCx/RCA)...', delay: 3200 },
+                { pct: 72, text: '[STAGE 4/6] CONNECTING 24/7 EMERGENCY CATH LAB & GPS MAPPING...', delay: 4600 },
+                { pct: 88, text: '[STAGE 5/6] SYNCHRONIZING AHA/ACC CARDIAC PHARMACOTHERAPY MATRIX...', delay: 5900 },
+                { pct: 100, text: '[STAGE 6/6] SYSTEM OPERATIONAL. WELCOME TO CARDIOVISION AI', delay: 7000 }
+            ];
+
+            bootStages.forEach(stage => {
+                setTimeout(() => {
+                    if (progressFill) progressFill.style.width = stage.pct + '%';
+                    if (statusPct) statusPct.textContent = stage.pct + '%';
+                    if (statusMsg) statusMsg.innerHTML = `<i class="fas fa-terminal text-info me-1"></i> ${stage.text}`;
+                }, stage.delay);
             });
-        };
+
+            // Smooth cinematic fade-out after 7.5 seconds (at least 7 seconds display)
+            const autoDismissTimer = setTimeout(() => {
+                dismissSplash();
+            }, 7500);
+
+            function dismissSplash() {
+                if (!splash) return;
+                splash.classList.add('fade-out');
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                }, 850);
+            }
+
+            // Click or press ESC/Space to dismiss immediately if desired
+            if (skipBtn) {
+                skipBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    clearTimeout(autoDismissTimer);
+                    dismissSplash();
+                });
+            }
+
+            splash.addEventListener('click', () => {
+                clearTimeout(autoDismissTimer);
+                dismissSplash();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' || e.key === ' ') {
+                    clearTimeout(autoDismissTimer);
+                    dismissSplash();
+                }
+            }, { once: true });
+        }
+    }
+
+    // =================================================================
+    // 2. LEAFLET PREVIEW MAP ON LANDING PAGE
+    // =================================================================
+    const mapPreviewEl = document.getElementById('landingMapPreview');
+    if (mapPreviewEl && typeof L !== 'undefined') {
+        const previewMap = L.map('landingMapPreview', { zoomControl: false }).setView([13.0827, 80.2707], 12);
         
-        // Initial check on page load
-        revealOnScroll();
-        
-        // Check on scroll
-        window.addEventListener('scroll', revealOnScroll);
-    });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(previewMap);
+
+        // Custom red heart pulse icon for hospitals
+        const heartIcon = L.divIcon({
+            className: 'custom-cardiac-icon',
+            html: '<div style="background: #ef4444; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px rgba(239, 68, 68, 0.8); border: 2px solid white;"><i class="fas fa-heart text-white" style="font-size: 14px;"></i></div>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        });
+
+        // Add verified cardiac sample facilities
+        const sampleHospitals = [
+            { name: "Apollo Specialty Cardiac Care", lat: 13.0604, lng: 80.2496, type: "24/7 Digital Cath Lab" },
+            { name: "Fortis Malar Heart Institute", lat: 13.0067, lng: 80.2570, type: "Emergency Angioplasty / PCI" },
+            { name: "Frontier Lifeline Cardiac Center", lat: 13.0905, lng: 80.1783, type: "Interventional Cardiology" },
+            { name: "Kauvery Heart Hospital", lat: 13.0368, lng: 80.2520, type: "Emergency Chest Pain Unit" }
+        ];
+
+        sampleHospitals.forEach(h => {
+            const m = L.marker([h.lat, h.lng], { icon: heartIcon }).addTo(previewMap);
+            m.bindPopup(`<b>${h.name}</b><br><span class="text-danger small"><i class="fas fa-ambulance"></i> ${h.type}</span>`);
+        });
+    }
+});
 </script>
 {% endblock %}

@@ -9,15 +9,39 @@ from flask import session, redirect, url_for, flash
 USERS_FILE = 'data/users.json'
 
 def get_users():
-    """Get all users from the JSON file"""
-    if not os.path.exists(USERS_FILE):
-        return []
+    """Get all users from the JSON file, ensuring demo and admin accounts exist"""
+    users = []
+    if os.path.exists(USERS_FILE):
+        try:
+            with open(USERS_FILE, 'r') as f:
+                users = json.load(f)
+        except (json.JSONDecodeError, FileNotFoundError):
+            users = []
+            
+    # Ensure default demo physician and admin accounts are present
+    emails = {u.get('email') for u in users if isinstance(u, dict)}
+    changed = False
     
-    try:
-        with open(USERS_FILE, 'r') as f:
-            return json.load(f)
-    except (json.JSONDecodeError, FileNotFoundError):
-        return []
+    if 'doctor@hospital.org' not in emails:
+        users.append({
+            'id': 'demo-cardiologist-01',
+            'email': 'doctor@hospital.org',
+            'password': generate_password_hash('password123')
+        })
+        changed = True
+        
+    if 'admin@admin.com' not in emails:
+        users.append({
+            'id': 'demo-admin-01',
+            'email': 'admin@admin.com',
+            'password': generate_password_hash('admin123')
+        })
+        changed = True
+        
+    if changed:
+        save_users(users)
+        
+    return users
 
 def save_users(users):
     """Save users to the JSON file"""

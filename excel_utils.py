@@ -108,10 +108,19 @@ def get_patient_records():
         
         # Read the Excel file
         df = pd.read_excel(PATIENT_RECORDS_FILE)
+        df = df.fillna('')
         
         # Convert to list of dictionaries
         records = df.to_dict('records')
         
+        # Ensure image filename is extracted for UI previews
+        for record in records:
+            img_path = record.get('mri_image_path')
+            if img_path and isinstance(img_path, str) and str(img_path).lower() != 'nan':
+                record['image_filename'] = os.path.basename(str(img_path).replace('\\', '/'))
+            else:
+                record['image_filename'] = None
+                
         return records
     except Exception as e:
         logger.error(f"Error retrieving patient records: {e}")
@@ -133,12 +142,19 @@ def get_patient_by_id(patient_id):
         
         # Read the Excel file
         df = pd.read_excel(PATIENT_RECORDS_FILE)
+        df = df.fillna('')
         
         # Find the patient with the given ID
         patient = df[df['id'] == patient_id]
         
         if len(patient) > 0:
-            return patient.iloc[0].to_dict()
+            rec = patient.iloc[0].to_dict()
+            img_path = rec.get('mri_image_path')
+            if img_path and isinstance(img_path, str) and str(img_path).lower() != 'nan':
+                rec['image_filename'] = os.path.basename(str(img_path).replace('\\', '/'))
+            else:
+                rec['image_filename'] = None
+            return rec
         else:
             return None
     except Exception as e:
@@ -148,37 +164,33 @@ def get_patient_by_id(patient_id):
 def update_patient_report_path(patient_id, report_path):
     """
     Update the report path for a patient
-    
-    Args:
-        patient_id (str): The ID of the patient to update
-        report_path (str): The path to the generated report
-        
-    Returns:
-        bool: True if successful, False otherwise
+    """
+    return update_patient_analysis(patient_id, None, report_path)
+
+def update_patient_analysis(patient_id, analysis_result_str=None, report_path=None):
+    """
+    Update analysis results and report path for a patient record
     """
     try:
-        # Initialize Excel file if it doesn't exist
         initialize_excel_file()
-        
-        # Read the Excel file
         df = pd.read_excel(PATIENT_RECORDS_FILE)
-        
-        # Find the patient with the given ID
         mask = df['id'] == patient_id
         if mask.any():
-            df.loc[mask, 'report_path'] = report_path
-            
-            # Save back to Excel
+            if 'report_path' in df.columns:
+                df['report_path'] = df['report_path'].astype(object)
+            if 'analysis_result' in df.columns:
+                df['analysis_result'] = df['analysis_result'].astype(object)
+            if report_path:
+                df.loc[mask, 'report_path'] = str(report_path)
+            if analysis_result_str:
+                df.loc[mask, 'analysis_result'] = str(analysis_result_str)
             with pd.ExcelWriter(PATIENT_RECORDS_FILE, engine='openpyxl') as writer:
                 df.to_excel(writer, index=False)
-                
-            logger.info(f"Updated report path for patient ID: {patient_id}")
+            logger.info(f"Updated analysis and report for patient ID: {patient_id}")
             return True
-        else:
-            logger.warning(f"Patient ID not found: {patient_id}")
-            return False
+        return False
     except Exception as e:
-        logger.error(f"Error updating patient report path: {e}")
+        logger.error(f"Error updating patient analysis: {e}")
         return False
         
 def initialize_admin_tracking():

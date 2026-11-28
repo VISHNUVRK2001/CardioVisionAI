@@ -34,16 +34,23 @@
                                         <td>{{ record.mobile }}</td>
                                         <td>{{ record.date_created }}</td>
                                         <td>
-                                            {% if record.analysis_result %}
-                                                {% if 'No blockage' in record.analysis_result %}
-                                                    <span class="badge bg-success">No Blockage</span>
-                                                {% elif 'Mild' in record.analysis_result or 'Moderate' in record.analysis_result %}
-                                                    <span class="badge bg-warning">{{ 'Mild' if 'Mild' in record.analysis_result else 'Moderate' }} Blockage</span>
+                                            {% if record.analysis_result and record.analysis_result|string != '' %}
+                                                {% set res_str = record.analysis_result|string %}
+                                                {% if 'No blockage' in res_str or 'Normal' in res_str %}
+                                                    <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Normal / Clear</span>
+                                                {% elif 'Mild' in res_str %}
+                                                    <span class="badge bg-info text-dark"><i class="fas fa-info-circle me-1"></i>Mild Blockage</span>
+                                                {% elif 'Moderate' in res_str %}
+                                                    <span class="badge bg-warning text-dark"><i class="fas fa-exclamation-triangle me-1"></i>Moderate</span>
+                                                {% elif 'Severe' in res_str %}
+                                                    <span class="badge bg-danger"><i class="fas fa-exclamation-circle me-1"></i>Severe Stenosis</span>
+                                                {% elif 'Critical' in res_str or 'Complete' in res_str %}
+                                                    <span class="badge bg-danger text-uppercase"><i class="fas fa-heartbeat me-1"></i>Critical / Occlusion</span>
                                                 {% else %}
-                                                    <span class="badge bg-danger">{{ 'Severe' if 'Severe' in record.analysis_result else 'Complete' }} Blockage</span>
+                                                    <span class="badge bg-primary">{{ res_str }}</span>
                                                 {% endif %}
                                             {% else %}
-                                                <span class="badge bg-secondary">No Data</span>
+                                                <span class="badge bg-secondary">Pending</span>
                                             {% endif %}
                                         </td>
                                         <td>
@@ -70,26 +77,28 @@
                                 <div class="modal-dialog modal-lg">
                                     <div class="modal-content">
                                         <div class="modal-header">
-                                            <h5 class="modal-title" id="recordModalLabel{{ loop.index }}">Patient Record: {{ record.name }}</h5>
+                                            <h5 class="modal-title" id="recordModalLabel{{ loop.index }}">
+                                                <i class="fas fa-user-circle text-primary me-2"></i>Patient Dossier: {{ record.name }}
+                                            </h5>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
                                         <div class="modal-body">
                                             <div class="row">
                                                 <div class="col-md-6">
-                                                    <h6>Patient Information</h6>
-                                                    <table class="table table-bordered">
+                                                    <h6 class="text-primary"><i class="fas fa-id-card me-1"></i> Patient Demographics</h6>
+                                                    <table class="table table-bordered table-sm">
                                                         <tbody>
                                                             <tr>
-                                                                <th style="width: 35%">Name</th>
-                                                                <td>{{ record.name }}</td>
+                                                                <th style="width: 35%">Record ID</th>
+                                                                <td class="font-monospace small text-muted">{{ record.id }}</td>
                                                             </tr>
                                                             <tr>
-                                                                <th>Age</th>
-                                                                <td>{{ record.age }}</td>
+                                                                <th>Name</th>
+                                                                <td><strong>{{ record.name }}</strong></td>
                                                             </tr>
                                                             <tr>
-                                                                <th>Gender</th>
-                                                                <td>{{ record.gender }}</td>
+                                                                <th>Age / Sex</th>
+                                                                <td>{{ record.age }} yrs / {{ record.gender }}</td>
                                                             </tr>
                                                             <tr>
                                                                 <th>Address</th>
@@ -105,7 +114,7 @@
                                                             </tr>
                                                             {% if record.doctor %}
                                                             <tr>
-                                                                <th>Doctor</th>
+                                                                <th>Attending Dr.</th>
                                                                 <td>{{ record.doctor }}</td>
                                                             </tr>
                                                             {% endif %}
@@ -113,19 +122,25 @@
                                                     </table>
                                                 </div>
                                                 <div class="col-md-6">
-                                                    <h6>Analysis Result</h6>
-                                                    <div class="p-3 border rounded">
-                                                        <p><strong>Date:</strong> {{ record.date_created }}</p>
-                                                        <p><strong>Result:</strong> {{ record.analysis_result }}</p>
+                                                    <h6 class="text-primary"><i class="fas fa-stethoscope me-1"></i> Clinical Telemetry</h6>
+                                                    <div class="p-3 border rounded mb-3" style="background: rgba(15, 23, 42, 0.4);">
+                                                        <p class="mb-1"><strong>Date of Scan:</strong> <span class="text-muted">{{ record.date_created }}</span></p>
+                                                        <p class="mb-1"><strong>Finding:</strong> <span class="badge bg-danger">{{ record.analysis_result }}</span></p>
                                                         {% if record.notes %}
-                                                            <p><strong>Notes:</strong> {{ record.notes }}</p>
+                                                            <p class="mb-0 mt-2 small text-muted"><strong>Clinical Notes:</strong> {{ record.notes }}</p>
                                                         {% endif %}
                                                     </div>
                                                     
-                                                    {% if record.mri_image_path %}
-                                                        <h6 class="mt-3">MRI Image</h6>
+                                                    {% if record.image_filename %}
+                                                        <h6><i class="fas fa-x-ray text-cyan me-1"></i> Reference Angiogram Scan</h6>
+                                                        <div class="text-center p-2 border rounded" style="background: rgba(15, 23, 42, 0.7); border-color: rgba(56, 189, 248, 0.25) !important;">
+                                                            <img src="/uploads/{{ record.image_filename }}" alt="Angiogram Scan" class="img-fluid rounded border border-primary shadow-sm" style="max-height: 200px; object-fit: contain;">
+                                                            <div class="text-muted small mt-1 font-monospace" style="font-size: 0.72rem;">{{ record.image_filename }}</div>
+                                                        </div>
+                                                    {% elif record.mri_image_path %}
+                                                        <h6><i class="fas fa-x-ray text-cyan me-1"></i> Reference Scan</h6>
                                                         <div class="text-center p-2 border rounded">
-                                                            <p class="text-muted small mb-1">MRI image preview not available in record view</p>
+                                                            <p class="text-muted small mb-0 font-monospace">{{ record.mri_image_path }}</p>
                                                         </div>
                                                     {% endif %}
                                                 </div>
@@ -133,8 +148,8 @@
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                            <a href="#" class="btn btn-primary" onclick="window.location.href='/download-report?record_id={{ record.id }}'">
-                                                <i class="fas fa-file-pdf me-1"></i> Download Report
+                                            <a href="/download-report?record_id={{ record.id }}" class="btn btn-primary">
+                                                <i class="fas fa-file-pdf me-1"></i> Download Official PDF Report
                                             </a>
                                         </div>
                                     </div>
@@ -282,7 +297,7 @@
         function matchResultFilter(resultText, filterValue) {
             switch(filterValue) {
                 case 'no':
-                    return resultText.includes('no blockage');
+                    return resultText.includes('no blockage') || resultText.includes('normal') || resultText.includes('clear');
                 case 'mild':
                     return resultText.includes('mild');
                 case 'moderate':
@@ -290,7 +305,7 @@
                 case 'severe':
                     return resultText.includes('severe');
                 case 'complete':
-                    return resultText.includes('complete');
+                    return resultText.includes('complete') || resultText.includes('critical') || resultText.includes('occlusion');
                 default:
                     return true;
             }

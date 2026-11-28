@@ -1,90 +1,188 @@
 {% extends 'layout.html' %}
 
-{% block title %}CardioVision.AI - Register{% endblock %}
+{% block title %}CardioVision.AI - Register Physician Account{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="auth-container">
-            <div class="logo-container">
-                <div class="logo-text">
-                    <i class="fas fa-heartbeat text-danger me-2"></i>CardioVision.AI
+<div class="modern-auth-wrapper">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
+        <div class="modern-auth-card">
+            <!-- Header with Bold White Logo -->
+            <div class="text-center mb-4">
+                <div class="auth-brand-logo mb-1">
+                    <i class="fas fa-heartbeat text-danger me-2"></i>
+                    <span class="text-white fw-bold">CardioVision</span><span class="text-danger fw-bold">.AI</span>
                 </div>
-                <p class="text-muted">Create a new account</p>
+                <p class="text-muted small mb-0">Create New Medical Staff Account</p>
             </div>
-            
-            <form method="POST" action="{{ url_for('register') }}" class="needs-validation" novalidate>
-                <div class="mb-4">
-                    <label for="email" class="form-label">
-                        <i class="fas fa-envelope text-info"></i> Email address
+
+            <form method="POST" action="{{ url_for('register') }}" class="needs-validation" novalidate id="register-form">
+                <!-- Email Input -->
+                <div class="mb-3">
+                    <label for="email" class="form-label text-light small fw-semibold">
+                        <i class="fas fa-envelope text-info me-1"></i> Physician Email Address
                     </label>
                     <div class="input-group">
-                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-envelope text-info"></i></span>
-                        <input type="email" class="form-control auth-form-input border-start-0" id="email" name="email" required autofocus placeholder="Enter your email">
-                        <div class="invalid-feedback">
-                            Please provide a valid email address.
+                        <span class="input-group-text auth-input-icon"><i class="fas fa-at"></i></span>
+                        <input type="email" class="form-control auth-form-input-modern" id="email" name="email" required autofocus placeholder="name@hospital.org">
+                    </div>
+                    <div class="invalid-feedback">Please provide a valid medical staff email address.</div>
+                </div>
+
+                <!-- Password Input -->
+                <div class="mb-3">
+                    <label for="password" class="form-label text-light small fw-semibold">
+                        <i class="fas fa-lock text-info me-1"></i> Account Password
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text auth-input-icon"><i class="fas fa-key"></i></span>
+                        <input type="password" class="form-control auth-form-input-modern" id="password" name="password" required minlength="6" placeholder="Create secure password (min 6 chars)">
+                        <button class="btn auth-password-toggle-btn" type="button" id="btn-toggle-password" title="Show / Hide Password">
+                            <i class="fas fa-eye" id="toggle-pwd-icon"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Live Password Strength Meter -->
+                    <div class="mt-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted" style="font-size: 0.72rem;">Password Strength:</span>
+                            <span id="strength-label" class="badge bg-secondary font-monospace" style="font-size: 0.7rem;">None</span>
+                        </div>
+                        <div class="progress bg-black" style="height: 5px;">
+                            <div class="progress-bar" id="strength-meter-bar" style="width: 0%;"></div>
                         </div>
                     </div>
                 </div>
-                
+
+                <!-- Confirm Password Input -->
                 <div class="mb-4">
-                    <label for="password" class="form-label">
-                        <i class="fas fa-lock text-info"></i> Password
+                    <label for="confirm_password" class="form-label text-light small fw-semibold">
+                        <i class="fas fa-check-circle text-info me-1"></i> Confirm Password
                     </label>
                     <div class="input-group">
-                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-lock text-info"></i></span>
-                        <input type="password" class="form-control auth-form-input border-start-0" id="password" name="password" 
-                               required minlength="6" placeholder="Create a password (min. 6 characters)">
-                        <div class="invalid-feedback">
-                            Password must be at least 6 characters long.
-                        </div>
+                        <span class="input-group-text auth-input-icon"><i class="fas fa-shield-alt"></i></span>
+                        <input type="password" class="form-control auth-form-input-modern" id="confirm_password" name="confirm_password" required placeholder="Re-enter password">
+                        <button class="btn auth-password-toggle-btn" type="button" id="btn-toggle-confirm-password" title="Show / Hide Confirm Password">
+                            <i class="fas fa-eye" id="toggle-confirm-pwd-icon"></i>
+                        </button>
                     </div>
+                    <div id="match-feedback" class="small mt-1 text-muted" style="font-size: 0.75rem;"></div>
                 </div>
-                
-                <div class="mb-4">
-                    <label for="confirm_password" class="form-label">
-                        <i class="fas fa-check-circle text-info"></i> Confirm Password
-                    </label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-check-circle text-info"></i></span>
-                        <input type="password" class="form-control auth-form-input border-start-0" id="confirm_password" 
-                               name="confirm_password" required placeholder="Confirm your password">
-                        <div class="invalid-feedback">
-                            Passwords don't match.
-                        </div>
-                    </div>
-                </div>
-                
+
+                <!-- Submit Button -->
                 <div class="d-grid gap-2 mt-4">
-                    <button type="submit" class="btn btn-info auth-button">
-                        <i class="fas fa-user-plus me-2"></i>Register
+                    <button type="submit" class="btn btn-danger btn-lg shadow" id="btn-register-submit">
+                        <i class="fas fa-user-plus me-2"></i> Complete Registration
                     </button>
                 </div>
             </form>
-            
-            <div class="mt-3 text-center">
-                <p>Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+
+            <!-- Footer Links -->
+            <div class="mt-4 pt-3 border-top border-secondary text-center">
+                <p class="text-muted small mb-2">
+                    Already registered? <a href="{{ url_for('login') }}" class="text-info fw-semibold text-decoration-none">Sign in here</a>
+                </p>
+                <a href="{{ url_for('index') }}" class="text-muted small text-decoration-none">
+                    <i class="fas fa-arrow-left me-1"></i> Return to Homepage
+                </a>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
 
+{% block extra_js %}
 <script>
-    // Custom validation for password matching
-    document.addEventListener('DOMContentLoaded', function() {
-        const password = document.getElementById('password');
-        const confirmPassword = document.getElementById('confirm_password');
-        
-        function validatePassword() {
-            if (password.value !== confirmPassword.value) {
-                confirmPassword.setCustomValidity("Passwords don't match");
-            } else {
-                confirmPassword.setCustomValidity('');
-            }
+document.addEventListener('DOMContentLoaded', function() {
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirm_password');
+    const strengthBar = document.getElementById('strength-meter-bar');
+    const strengthLabel = document.getElementById('strength-label');
+    const matchFeedback = document.getElementById('match-feedback');
+    const form = document.getElementById('register-form');
+
+    // Live Password Strength Evaluation
+    password.addEventListener('input', function() {
+        const val = password.value;
+        let score = 0;
+        if (val.length >= 6) score += 25;
+        if (val.length >= 10) score += 25;
+        if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score += 25;
+        if (/[0-9]/.test(val) || /[^A-Za-z0-9]/.test(val)) score += 25;
+
+        strengthBar.style.width = score + '%';
+        if (score <= 25) {
+            strengthBar.className = 'progress-bar bg-danger';
+            strengthLabel.className = 'badge bg-danger';
+            strengthLabel.textContent = 'Weak';
+        } else if (score <= 50) {
+            strengthBar.className = 'progress-bar bg-warning text-dark';
+            strengthLabel.className = 'badge bg-warning text-dark';
+            strengthLabel.textContent = 'Fair';
+        } else if (score <= 75) {
+            strengthBar.className = 'progress-bar bg-info text-dark';
+            strengthLabel.className = 'badge bg-info text-dark';
+            strengthLabel.textContent = 'Good';
+        } else {
+            strengthBar.className = 'progress-bar bg-success';
+            strengthLabel.className = 'badge bg-success';
+            strengthLabel.textContent = 'Strong';
         }
-        
-        password.addEventListener('change', validatePassword);
-        confirmPassword.addEventListener('keyup', validatePassword);
+
+        checkMatch();
     });
+
+    // Password Match Real-Time Validation
+    function checkMatch() {
+        if (!confirmPassword.value) {
+            matchFeedback.textContent = '';
+            confirmPassword.setCustomValidity('');
+            return;
+        }
+
+        if (password.value === confirmPassword.value) {
+            matchFeedback.innerHTML = '<span class="text-success"><i class="fas fa-check-circle me-1"></i> Passwords match perfectly.</span>';
+            confirmPassword.setCustomValidity('');
+        } else {
+            matchFeedback.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle me-1"></i> Passwords do not match yet.</span>';
+            confirmPassword.setCustomValidity("Passwords don't match");
+        }
+    }
+
+    confirmPassword.addEventListener('input', checkMatch);
+
+    // Setup Password Show/Hide Toggle for both Password and Confirm Password
+    function setupPasswordToggle(btnId, inputId, iconId) {
+        const btn = document.getElementById(btnId);
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (btn && input && icon) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash', 'text-info');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('fa-eye-slash', 'text-info');
+                    icon.classList.add('fa-eye');
+                }
+            });
+        }
+    }
+
+    setupPasswordToggle('btn-toggle-password', 'password', 'toggle-pwd-icon');
+    setupPasswordToggle('btn-toggle-confirm-password', 'confirm_password', 'toggle-confirm-pwd-icon');
+
+    // Bootstrap standard form validation on submit
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity() || password.value !== confirmPassword.value) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+});
 </script>
 {% endblock %}

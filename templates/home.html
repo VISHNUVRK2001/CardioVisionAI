@@ -1,58 +1,226 @@
 {% extends 'layout.html' %}
 
-{% block title %}CardioVision.AI - Hospital Locator{% endblock %}
+{% block title %}CardioVision.AI - Clinical Command Center & Hospital Locator{% endblock %}
 
 {% block content %}
+<!-- Top Clinical Command Center Telemetry Bar -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="metric-telemetry-card h-100 d-flex flex-column justify-content-between">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small text-uppercase font-monospace">Quick Action</span>
+                <span class="badge bg-danger"><i class="fas fa-bolt me-1"></i> Diagnostic</span>
+            </div>
+            <div>
+                <h5 class="text-white mb-1"><i class="fas fa-microscope text-info me-2"></i>New Analysis</h5>
+                <p class="text-muted small mb-3">Upload patient angiogram for automated stenosis quantification.</p>
+            </div>
+            <a href="{{ url_for('patient_form') }}" class="btn btn-danger btn-sm w-100 shadow">
+                <i class="fas fa-plus-circle me-1"></i> Start Patient Scan
+            </a>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="metric-telemetry-card h-100 d-flex flex-column justify-content-between">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small text-uppercase font-monospace">Clinical Ledger</span>
+                <span class="badge bg-primary"><i class="fas fa-database me-1"></i> Excel DB</span>
+            </div>
+            <div>
+                <h5 class="text-white mb-1"><i class="fas fa-clipboard-list text-primary me-2"></i>Patient Dossiers</h5>
+                <p class="text-muted small mb-3">Browse patient medical history, stenosis findings, & PDF reports.</p>
+            </div>
+            <a href="{{ url_for('patient_records') }}" class="btn btn-outline-light btn-sm w-100">
+                <i class="fas fa-folder-open me-1"></i> View All Records
+            </a>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="metric-telemetry-card h-100 d-flex flex-column justify-content-between">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small text-uppercase font-monospace">Emergency Grid</span>
+                <span class="badge bg-success"><i class="fas fa-satellite-dish me-1"></i> GPS Live</span>
+            </div>
+            <div>
+                <div class="d-flex align-items-baseline gap-2 mb-1">
+                    <span class="metric-number-glow text-info" id="dash-hospital-count">{{ hospitals|length }}</span>
+                    <span class="text-muted small">Facilities Detected</span>
+                </div>
+                <p class="text-muted small mb-3">Emergency Cath Labs & chest pain units actively mapped nearby.</p>
+            </div>
+            <a href="#map" class="btn btn-outline-info btn-sm w-100">
+                <i class="fas fa-map-marker-alt me-1"></i> Inspect On Map
+            </a>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="metric-telemetry-card h-100 d-flex flex-column justify-content-between">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small text-uppercase font-monospace">Neural Engine</span>
+                <span class="badge bg-info text-dark"><i class="fas fa-check-circle me-1"></i> Operational</span>
+            </div>
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <i class="fas fa-atom fa-2x text-info fa-spin" style="animation-duration: 8s;"></i>
+                    <div>
+                        <h6 class="text-white mb-0">ViT Morphometry</h6>
+                        <span class="text-muted small">5-Branch Telemetry</span>
+                    </div>
+                </div>
+                <p class="text-muted small mb-3">CLAHE arterial contrast & TIMI flow grading online.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <span class="badge bg-dark border border-secondary text-muted w-100 text-center py-2">
+                    <i class="fas fa-shield-alt text-success me-1"></i> Revascularization Rules Active
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row">
     <div class="col-12">
-        <div class="card mb-4">
-            <div class="card-header">
-                <h4 class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>Hospital Locator</h4>
+        <div class="card mb-4 border-0 shadow">
+            <div class="card-header bg-dark d-flex justify-content-between align-items-center py-3">
+                <div>
+                    <h4 class="mb-1 text-light"><i class="fas fa-heartbeat text-danger me-2"></i>Emergency Cardiac Hospital Locator</h4>
+                    <p class="text-muted small mb-0">Find certified catheterization labs (Cath Labs), interventional cardiology centers, and emergency chest pain units near you.</p>
+                </div>
+                <span class="badge bg-danger p-2"><i class="fas fa-ambulance me-1"></i> Emergency Care</span>
             </div>
             <div class="card-body">
-                <p class="mb-3">
-                    Find hospitals near your location for emergency cardiac care. The map below shows hospitals in your vicinity.
-                </p>
+                <!-- Location Search and Controls Bar -->
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6 col-lg-5">
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-info"><i class="fas fa-search-location"></i></span>
+                            <input type="text" id="location-search-input" class="form-control bg-dark text-light border-secondary" placeholder="Search city or area (e.g. Chennai, Bengaluru, Mumbai)...">
+                            <button class="btn btn-primary" type="button" id="btn-search-location">
+                                <i class="fas fa-search me-1"></i> Find
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-3">
+                        <button class="btn btn-outline-info w-100" type="button" id="btn-detect-location">
+                            <i class="fas fa-crosshairs me-1" id="detect-icon"></i> <span id="detect-btn-text">Detect My Location</span>
+                        </button>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-2">
+                        <select class="form-select bg-dark text-light border-secondary" id="radius-select">
+                            <option value="5000">Radius: 5 km</option>
+                            <option value="10000" selected>Radius: 10 km</option>
+                            <option value="25000">Radius: 25 km</option>
+                            <option value="50000">Radius: 50 km</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-2">
+                        <select class="form-select bg-dark text-light border-secondary" id="filter-select">
+                            <option value="all" selected>All Facilities</option>
+                            <option value="emergency">24/7 Emergency Only</option>
+                            <option value="specialist">Specialist Institutes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Live Status Alert -->
+                <div id="status-banner" class="alert alert-dark border border-secondary d-flex align-items-center justify-content-between py-2 mb-3">
+                    <div class="d-flex align-items-center">
+                        <span class="spinner-border spinner-border-sm text-info me-2 d-none" id="status-spinner" role="status"></span>
+                        <span id="status-text"><i class="fas fa-map-marker-alt text-danger me-1"></i> Showing nearby cardiac hospitals</span>
+                    </div>
+                    <span class="badge bg-info text-dark" id="hospital-count-badge">{{ hospitals|length }} Hospitals</span>
+                </div>
                 
+                <!-- Interactive Leaflet Map -->
                 <div id="map"></div>
                 
-                <div class="mt-3 mb-2">
-                    <small class="text-muted">
-                        <i class="fas fa-info-circle me-1"></i> Click on a hospital marker for more information or use the list below.
-                    </small>
+                <div class="d-flex justify-content-between align-items-center text-muted small mt-2">
+                    <div>
+                        <i class="fas fa-info-circle text-info me-1"></i>
+                        <span>Click a hospital pin on the map or select a card below to inspect facilities and get turn-by-turn directions.</span>
+                    </div>
+                    <div>
+                        <span class="badge bg-danger me-2"><i class="fas fa-heart me-1"></i> Cardiac Center</span>
+                        <span class="badge bg-info text-dark"><i class="fas fa-circle me-1"></i> Your Location</span>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="row mt-4">
+<!-- Hospital Cards List -->
+<div class="row mt-2">
     <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="fas fa-hospital me-2"></i>Nearby Hospitals</h5>
-                <span class="badge bg-info">{{ hospitals|length }} found</span>
+        <div class="card border-0 shadow">
+            <div class="card-header bg-dark d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0 text-light"><i class="fas fa-hospital-alt text-danger me-2"></i>Specialized Cardiac Care Facilities</h5>
+                <span class="text-muted small">Sorted by closest distance</span>
             </div>
             <div class="card-body">
                 <div id="hospital-list">
                     {% if hospitals %}
                         {% for hospital in hospitals %}
-                            <div class="card hospital-card mb-3 {% if hospital.emergency == 'yes' %}border-danger{% endif %}">
+                            <div class="card hospital-card mb-3 p-2" data-id="{{ hospital.id }}" data-lat="{{ hospital.lat }}" data-lon="{{ hospital.lon }}">
                                 <div class="card-body">
-                                    <h5 class="card-title">{{ hospital.name }}</h5>
-                                    <p class="card-text">
-                                        {{ hospital.address or 'Address not available' }}<br>
-                                        {% if hospital.phone %}Phone: {{ hospital.phone }}{% endif %}
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h5 class="card-title text-light mb-1">
+                                                <i class="fas fa-heart text-danger me-2"></i>{{ hospital.name }}
+                                            </h5>
+                                            <p class="text-info small mb-1">
+                                                <i class="fas fa-stethoscope me-1"></i>{{ hospital.specialty or 'Comprehensive Cardiac Care' }}
+                                            </p>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge bg-primary fs-6">{{ hospital.distance_km }} km away</span>
+                                            {% if hospital.emergency == 'yes' %}
+                                                <div class="badge bg-danger d-block mt-1"><i class="fas fa-bolt me-1"></i>24/7 Emergency</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <p class="card-text text-muted small mb-2">
+                                        <i class="fas fa-map-pin me-1 text-danger"></i>{{ hospital.address }}<br>
+                                        <i class="fas fa-phone-alt me-1 text-success"></i>{{ hospital.phone }}
                                     </p>
-                                    {% if hospital.emergency == 'yes' %}
-                                        <div class="badge bg-danger">Emergency Services Available</div>
-                                    {% endif %}
+
+                                    <!-- Service Pills -->
+                                    <div class="mb-3">
+                                        {% if hospital.services %}
+                                            {% for service in hospital.services %}
+                                                <span class="service-tag {% if 'Cath Lab' in service or 'Angioplasty' in service %}cath-lab{% endif %}">
+                                                    <i class="fas fa-check-circle me-1"></i>{{ service }}
+                                                </span>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-info" onclick="focusHospital('{{ hospital.id }}', {{ hospital.lat }}, {{ hospital.lon }})">
+                                            <i class="fas fa-map-marked-alt me-1"></i> View on Map
+                                        </button>
+                                        <a href="{{ hospital.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-directions me-1"></i> Get Directions
+                                        </a>
+                                        {% if hospital.phone and 'Emergency' not in hospital.phone %}
+                                            <a href="tel:{{ hospital.phone }}" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-phone-alt me-1"></i> Call
+                                            </a>
+                                        {% endif %}
+                                    </div>
                                 </div>
                             </div>
                         {% endfor %}
                     {% else %}
-                        <div class="alert alert-info">
-                            No hospitals found in this area. Try zooming out or searching in a different location.
+                        <div class="alert alert-info" id="no-hospitals-msg">
+                            <i class="fas fa-info-circle me-2"></i> Searching for hospitals in your area...
                         </div>
                     {% endif %}
                 </div>
@@ -60,44 +228,12 @@
         </div>
     </div>
 </div>
-
-<div class="row mt-4">
-    <div class="col-md-6">
-        <div class="card dashboard-card">
-            <div class="card-body text-center">
-                <div class="card-icon">
-                    <i class="fas fa-user-plus"></i>
-                </div>
-                <h5 class="card-title">New Analysis</h5>
-                <p class="card-text">Analyze a new MRI scan for angiogram blockage detection.</p>
-                <a href="{{ url_for('patient_form') }}" class="btn btn-primary">
-                    <i class="fas fa-plus-circle me-1"></i> Start New Analysis
-                </a>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-md-6 mt-3 mt-md-0">
-        <div class="card dashboard-card">
-            <div class="card-body text-center">
-                <div class="card-icon">
-                    <i class="fas fa-clipboard-list"></i>
-                </div>
-                <h5 class="card-title">Patient Records</h5>
-                <p class="card-text">View and manage your patient records and analysis history.</p>
-                <a href="{{ url_for('patient_records') }}" class="btn btn-secondary">
-                    <i class="fas fa-folder-open me-1"></i> View Records
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{{ url_for('static', filename='js/map.js') }}"></script>
 <script>
-    // Store hospitals data for the map.js script to use
-    const hospitalsData = {{ hospitals|tojson }};
+    // Initial server-rendered data for immediate fallback
+    window.initialHospitalsData = {{ hospitals|tojson }};
 </script>
+<script src="{{ url_for('static', filename='js/map.js') }}?v={{ range(10000, 99999)|random }}"></script>
 {% endblock %}

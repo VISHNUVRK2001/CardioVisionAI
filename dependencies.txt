@@ -1,28 +1,18 @@
-# Core dependencies
-flask>=3.1.0
-gunicorn>=23.0.0
-flask-sqlalchemy>=3.1.1
-email-validator>=2.2.0
-werkzeug>=3.0.1
-requests>=2.31.0
 
-# Image processing and numerical computations
-numpy>=2.2.3
-pillow>=11.1.0
-
-# Data handling and storage
-pandas>=2.1.1
-openpyxl>=3.1.2
-
-# PDF generation
-fpdf>=1.7.2
-
-# Database connectivity
-psycopg2-binary>=2.9.10
-
-# Machine Learning and Deep Learning (for angiogram analysis)
-torch>=2.6.0
-torchvision>=0.21.0
-
-# Web scraping and processing (for hospital data retrieval)
-trafilatura>=2.0.0
+flask==3.0.2
+gunicorn==21.2.0
+flask-sqlalchemy==3.1.1
+email-validator==2.1.1
+werkzeug==3.0.1
+requests==2.31.0
+numpy==1.26.4
+pillow==10.2.0
+opencv-python==4.9.0.80
+pandas==2.2.1
+openpyxl==3.1.2
+fpdf==1.7.2
+psycopg2-binary==2.9.9
+torch==2.2.1
+torchvision==0.17.1
+ultralytics==8.1.28
+trafilatura==1.7.0

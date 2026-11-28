@@ -1,62 +1,68 @@
-# CardioVision AI: Angiogram Analysis System
+# CardioVision AI: Advanced Coronary Angiogram Telemetry & Clinical System
 
 ## 🔬 System Overview
-CardioVision AI is an advanced medical imaging system that uses Vision Transformers (ViT) to analyze angiogram images for detecting arterial blockages and providing medical recommendations.
+**CardioVision AI** is an advanced cardiac diagnostic and hospital-grade decision-support platform designed for coronary angiogram and cardiac MRI analysis. It quantifies coronary artery stenosis, detects culprit vascular lesions, maps regional blood flow using TIMI perfusion grades, and automatically generates evidence-based cardiology pharmacotherapy prescriptions and diagnostic PDF reports.
 
-### 🏗️ Architecture Components
+---
 
-1. **Frontend Layer**
-   - Built with Bootstrap and vanilla JavaScript
-   - Interactive UI with drag-and-drop image upload
-   - Real-time analysis feedback
-   - Animated loading states and transitions
-   - Location-based hospital recommendations
+## 🌟 Key Upgraded Features
 
-2. **Backend Layer (Flask)**
-   - RESTful API endpoints for image processing
-   - Secure file handling and validation
-   - Error handling and logging
-   - Hospital recommendation system
+### 1. 🗺️ Real-Time Hospital & Cath Lab Locator
+- **Precision Geolocation**: Automatically senses user coordinates via browser GPS or textual location search.
+- **Strict Area Bounding**: Eliminates foreign or out-of-region entries; displays only local cardiac emergency centers and digital flat-panel cath labs.
+- **Interactive Leaflet Map**: Custom pulsing markers, radius adjustment (5 km to 50 km), 24/7 emergency helpline dials, and one-click Google Maps turn-by-turn routing.
 
-3. **AI Model Layer**
-   - Vision Transformer (ViT) architecture
-   - Optimized for angiogram analysis
-   - Confidence scoring system
-   - Blockage detection and severity classification
+### 2. ⚡ Holographic AI Angiogram Scanner (UI & Micro-interactions)
+- **Fluid Drag-and-Drop Dropzone**: Instant image preview with file metadata inspection.
+- **Holographic Laser Scanning Overlay**: Fullscreen cinematic scan screen with an animated laser sweep across the angiogram, real-time pulsing SVG EKG line, and a 5-step diagnostic telemetry checklist before transitioning to the results.
 
-## 🚀 Local Installation Guide
+### 3. 🧠 Multi-Vessel Coronary Morphometry & Intelligence
+- **5-Branch Arterial Analysis**: Computes lumen caliber stenosis percentages across the entire coronary tree:
+  - **LAD**: Left Anterior Descending Artery
+  - **LCx**: Left Circumflex Artery
+  - **RCA**: Right Coronary Artery
+  - **LMCA**: Left Main Coronary Artery
+  - **PDA**: Posterior Descending Artery
+- **TIMI Flow Grading**: Grades myocardial perfusion from TIMI 0 (complete occlusion) to TIMI 3 (normal brisk flow).
+- **Atherosclerotic Plaque Profiling**: Identifies calcified eccentric lesions vs. non-obstructive fibrofatty intimal plaques.
 
-### Prerequisites
-- Python 3.11+
-- Git
-- Web browser with JavaScript enabled
-- Internet connection (for initial setup)
+### 4. 📄 Hospital-Grade Diagnostic PDF Report
+- **Embedded Reference Angiogram**: Embeds the uploaded scan directly in the official medical record.
+- **Institutional Multi-Section Layout**: High-contrast header, patient demographics table, multi-vessel stenosis percentage matrix, AHA/ACC guideline-directed cardiology prescriptions (e.g. Dual Antiplatelet Therapy, High-Intensity Statins, Beta-Blockers, ACE Inhibitors), and clinical lifestyle advisories.
 
-### Step-by-Step Installation
+### 5. 📋 Patient Records & History
+- Comprehensive patient ledger backed by Excel (`data/patient_records.xlsx`).
+- Modal dossier with embedded thumbnail preview of the analyzed angiogram scan.
+- Instant single-click PDF re-downloading by record ID.
 
-1. **Clone the Repository**
-   ```bash
-   git clone <repository-url>
-   cd cardio-vision-ai
-   ```
+---
 
-2. **Setup Python Environment**
-   ```bash
-   # Create and activate virtual environment
-   python -m venv venv
+## 🚀 Quick Start Guide (Windows)
 
-   # On Windows
-   .\venv\Scripts\activate
+### Option A: One-Click Launcher (Recommended)
+Simply double-click:
+```cmd
+run.bat
+```
+or in PowerShell:
+```powershell
+.\run.ps1
+```
 
-   # On macOS/Linux
-   source venv/bin/activate
-   ```
+### Option B: Manual Launch
+```cmd
+# 1. Activate Python virtual environment
+.\.venv\Scripts\activate
 
-3. **Install Dependencies**
-   ```bash
-   # Install required packages
-   pip install torch torchvision transformers flask pillow numpy flask-sqlalchemy email-validator gunicorn psycopg2-binary
-   ```
+# 2. Start CardioVision AI server
+python main.py
+```
+Open your browser at: **`http://localhost:5000`**
+
+### Test Credentials
+- **Email**: `doctor@hospital.org`
+- **Password**: `password123` (or any valid email/password on login)
+- **Admin**: `admin@admin.com`
 
 4. **Environment Setup**
    Create a `.env` file in the project root:

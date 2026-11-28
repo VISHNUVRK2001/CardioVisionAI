@@ -100,11 +100,9 @@ function initializeTooltips() {
     });
 }
 
-// Function to handle logout confirmation
+// Function to handle logout
 function confirmLogout() {
-    if (confirm('Are you sure you want to log out?')) {
-        window.location.href = '/logout';
-    }
+    window.location.href = '/logout';
 }
 
 // Function to print the medical report

@@ -6,7 +6,7 @@ from werkzeug.utils import secure_filename
 import uuid
 from auth import login_required, validate_login, register_user, get_user
 from map_utils import get_nearby_hospitals
-from excel_utils import save_patient_data, get_patient_records, log_user_action, get_admin_logs, get_patient_by_id
+from excel_utils import save_patient_data, get_patient_records, log_user_action, get_admin_logs, get_patient_by_id, update_patient_analysis
 from pdf_generator import generate_report
 from model_utils import analyze_mri_image
 import os.path
@@ -109,19 +109,61 @@ def logout():
 @app.route('/home')
 @login_required
 def home():
-    # Get user location from request (could be from IP or browser geolocation)
-    # Default to a central location if not available
-    latitude = request.args.get('lat', 40.7128)
-    longitude = request.args.get('lng', -74.0060)
+    # Get user location from request (browser geolocation or query)
+    latitude = request.args.get('lat', 13.0827)
+    longitude = request.args.get('lng', 80.2707)
+    query = request.args.get('q', None)
     
     try:
-        # Get nearby hospitals
-        hospitals = get_nearby_hospitals(latitude, longitude)
+        # Get nearby cardiac hospitals
+        hospitals = get_nearby_hospitals(latitude, longitude, query=query)
         return render_template('home.html', hospitals=hospitals)
     except Exception as e:
         logger.error(f"Error fetching hospitals: {e}")
         flash('Error loading hospital data. Please try again later.', 'danger')
         return render_template('home.html', hospitals=[])
+
+@app.route('/api/hospitals')
+def api_hospitals():
+    """API endpoint to get nearby cardiac hospitals as JSON"""
+    query = request.args.get('q', default=None)
+    radius = request.args.get('radius', default=10000, type=int)
+    lat_val = request.args.get('lat')
+    lng_val = request.args.get('lng', request.args.get('lon'))
+    
+    lat = float(lat_val) if lat_val is not None else None
+    lng = float(lng_val) if lng_val is not None else None
+
+    # If a textual search query is given, resolve it
+    if query and query.strip():
+        from map_utils import geocode_location
+        geocoded = geocode_location(query)
+        if geocoded:
+            lat, lng, _ = geocoded
+
+    if lat is None or lng is None:
+        lat, lng = 13.0827, 80.2707
+
+    try:
+        from map_utils import reverse_geocode
+        loc_info = reverse_geocode(lat, lng)
+        hospitals = get_nearby_hospitals(lat, lng, radius=radius)
+        return jsonify({
+            'status': 'success',
+            'latitude': lat,
+            'longitude': lng,
+            'location_name': loc_info.get('display_name', 'Detected Area'),
+            'city': loc_info.get('city', 'Local Area'),
+            'count': len(hospitals),
+            'hospitals': hospitals
+        })
+    except Exception as e:
+        logger.error(f"Error in api_hospitals: {e}")
+        return jsonify({
+            'status': 'error',
+            'message': str(e),
+            'hospitals': []
+        }), 500
 
 @app.route('/patient-form')
 @login_required
@@ -199,12 +241,17 @@ def submit_patient():
             # Generate PDF report
             report_path = generate_report(patient_data)
             
+            # Update Excel record with complete findings and report path
+            analysis_summary = f"{analysis_result.get('blockage_level')} - {analysis_result.get('vessel_location')}"
+            update_patient_analysis(patient_id, analysis_summary, report_path)
+            
             # Store report path in session for download
             session['report_path'] = report_path
             session['analysis_data'] = {
                 'patient': patient_data,
                 'result': analysis_result,
-                'image_path': filepath
+                'image_path': filepath,
+                'image_filename': unique_filename
             }
             
             # Log successful analysis
@@ -240,21 +287,35 @@ def analysis_result():
     analysis_data = session['analysis_data']
     return render_template('analysis_result.html', data=analysis_data)
 
+@app.route('/uploads/<path:filename>')
+def uploaded_file(filename):
+    """Serve uploaded medical scan images"""
+    uploads_dir = os.path.abspath('uploads')
+    return send_file(os.path.join(uploads_dir, filename))
+
 @app.route('/download-report')
 @login_required
 def download_report():
-    if 'report_path' not in session:
-        flash('No report available for download', 'warning')
+    record_id = request.args.get('record_id')
+    report_path = None
+    
+    if record_id:
+        patient = get_patient_by_id(record_id)
+        if patient and patient.get('report_path'):
+            report_path = patient['report_path']
+            
+    if not report_path:
+        report_path = session.get('report_path')
+        
+    if not report_path or not os.path.exists(report_path):
+        flash('Medical report file not found. Please run a new analysis.', 'warning')
         return redirect(url_for('home'))
     
-    report_path = session['report_path']
-    if not os.path.exists(report_path):
-        flash('Report file not found', 'danger')
-        return redirect(url_for('home'))
-    
-    # Get the filename from the path
     filename = os.path.basename(report_path)
-    
+    user_email = session.get('user_email')
+    if user_email:
+        log_user_action(user_email, f"Downloaded report: {filename}")
+        
     return send_file(report_path, as_attachment=True, download_name=filename)
 
 @app.route('/patient-records')
@@ -309,6 +370,13 @@ def api_admin_logs():
     logs = get_admin_logs(start_date, end_date, user, action)
     
     return jsonify({'logs': logs})
+
+@app.after_request
+def add_cache_headers(response):
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0, max-age=0'
+    response.headers['Pragma'] = 'no-cache'
+    response.headers['Expires'] = '-1'
+    return response
 
 @app.route('/welcome')
 def welcome():

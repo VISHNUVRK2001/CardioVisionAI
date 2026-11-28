@@ -1,142 +1,272 @@
 {% extends 'layout.html' %}
 
-{% block title %}CardioVision.AI - Analysis Results{% endblock %}
+{% block title %}CardioVision.AI - Coronary Angiogram Analysis Results{% endblock %}
 
 {% block content %}
-<div class="analysis-container">
-    <div class="card mb-4">
-        <div class="card-header bg-primary text-white">
-            <h4 class="mb-0"><i class="fas fa-chart-bar me-2"></i>MRI Analysis Results</h4>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6 mb-4 mb-md-0">
-                    <h5>Patient Information</h5>
-                    <table class="table table-bordered">
-                        <tbody>
-                            <tr>
-                                <th style="width: 35%">Name</th>
-                                <td>{{ data.patient.name }}</td>
-                            </tr>
-                            <tr>
-                                <th>Age</th>
-                                <td>{{ data.patient.age }}</td>
-                            </tr>
-                            <tr>
-                                <th>Gender</th>
-                                <td>{{ data.patient.gender }}</td>
-                            </tr>
-                            <tr>
-                                <th>Contact</th>
-                                <td>{{ data.patient.mobile }}</td>
-                            </tr>
-                            <tr>
-                                <th>Email</th>
-                                <td>{{ data.patient.email }}</td>
-                            </tr>
-                            {% if data.patient.doctor %}
-                            <tr>
-                                <th>Referring Doctor</th>
-                                <td>{{ data.patient.doctor }}</td>
-                            </tr>
-                            {% endif %}
-                        </tbody>
-                    </table>
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-11">
+        <!-- Top Action & Patient Banner -->
+        <div class="card mb-4 border-0 shadow-lg">
+            <div class="card-header bg-dark d-flex flex-wrap justify-content-between align-items-center py-3 border-bottom border-secondary gap-2">
+                <div>
+                    <span class="badge bg-danger mb-1"><i class="fas fa-heartbeat me-1"></i> Diagnostic Telemetry</span>
+                    <h4 class="mb-0 text-light">Coronary Angiogram Analysis Report</h4>
+                    <small class="text-muted">Patient: <strong class="text-info">{{ data.patient.name }}</strong> ({{ data.patient.age }} Yrs, {{ data.patient.gender }}) | Examined on {{ data.result.timestamp or 'Today' }}</small>
                 </div>
                 
-                <div class="col-md-6">
-                    <h5>MRI Image</h5>
-                    <div class="text-center p-2 border rounded">
-                        <img src="{{ url_for('static', filename=data.image_path) }}" alt="MRI Image" class="img-fluid" style="max-height: 250px;">
-                    </div>
+                <div class="d-flex gap-2">
+                    <button onclick="window.print()" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-print me-1"></i> Print
+                    </button>
+                    <a href="{{ url_for('download_report') }}" class="btn btn-danger btn-sm px-3 shadow pulse-animation">
+                        <i class="fas fa-file-pdf me-1"></i> Download Official PDF Report
+                    </a>
                 </div>
             </div>
-            
-            <div class="row mt-4">
-                <div class="col-12">
-                    <h5 class="mb-3">Analysis Results</h5>
-                    
-                    {% if data.result %}
-                        <div class="alert 
-                            {% if 'No blockage' in data.result.blockage_level %}
-                                alert-success
-                            {% elif 'Mild' in data.result.blockage_level or 'Moderate' in data.result.blockage_level %}
-                                alert-warning
-                            {% else %}
-                                alert-danger
-                            {% endif %}
-                         fw-bold">
-                            Diagnosis: {{ data.result.blockage_level }}
+
+            <div class="card-body p-4">
+                <!-- ============================================== -->
+                <!-- 1. HERO SECTION: REFERENCE ANGIOGRAM & STENOSIS -->
+                <!-- ============================================== -->
+                <div class="row g-4 mb-4">
+                    <!-- Left: Reference Angiogram Image Viewer -->
+                    <div class="col-lg-6">
+                        <div class="angiogram-hero-frame p-2 h-100 d-flex flex-column justify-content-between">
+                            <div class="d-flex justify-content-between align-items-center px-2 py-1 mb-2">
+                                <span class="badge bg-dark border border-secondary text-info">
+                                    <i class="fas fa-x-ray me-1"></i> Angiogram Reference Image
+                                </span>
+                                <span class="badge bg-secondary">Fluoroscopic Projection</span>
+                            </div>
+                            
+                            <div class="position-relative text-center my-auto py-2">
+                                {% if data.image_filename %}
+                                    <img src="{{ url_for('uploaded_file', filename=data.image_filename) }}" alt="Angiogram Scan" class="angiogram-hero-img img-fluid rounded">
+                                {% else %}
+                                    <img src="{{ url_for('static', filename=data.image_path) }}" alt="Angiogram Scan" class="angiogram-hero-img img-fluid rounded">
+                                {% endif %}
+                                <div class="vessel-target-crosshair" title="Culprit Stenosis Target"></div>
+                            </div>
+                            
+                            <div class="bg-dark rounded p-2 mt-2 text-start small border border-secondary">
+                                <div class="text-muted d-flex justify-content-between">
+                                    <span>Target Vessel: <strong class="text-light">{{ data.result.vessel_location }}</strong></span>
+                                    <span>Perfusion: <strong class="text-info">{{ data.result.timi_flow }}</strong></span>
+                                </div>
+                            </div>
                         </div>
-                        
-                        <div class="card result-card">
-                            <div class="card-body">
-                                <table class="table table-bordered">
-                                    <tbody>
-                                        <tr>
-                                            <th style="width: 35%">Vessel Location</th>
-                                            <td>{{ data.result.vessel_location }}</td>
-                                        </tr>
-                                        <tr>
-                                            <th>Confidence</th>
+                    </div>
+
+                    <!-- Right: Primary Diagnostic Telemetry & Meter -->
+                    <div class="col-lg-6">
+                        <div class="stenosis-meter-card h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-uppercase small tracking-wide text-muted fw-bold">Primary Luminal Stenosis</span>
+                                    <span class="badge bg-{{ data.result.badge_class }} fs-6 px-3 py-1">
+                                        {{ data.result.severity }}
+                                    </span>
+                                </div>
+                                
+                                <div class="d-flex align-items-baseline mb-2">
+                                    <span class="stenosis-large-value {{ data.result.severity_code }}">
+                                        {{ data.result.stenosis_percentage }}%
+                                    </span>
+                                    <span class="text-muted ms-2 fs-6">Lumen Diameter Reduction</span>
+                                </div>
+
+                                <!-- Progress Gauge -->
+                                <div class="stenosis-progress-bar">
+                                    <div class="stenosis-progress-fill bg-{{ data.result.badge_class }}" style="width: {{ data.result.stenosis_percentage }}%;"></div>
+                                </div>
+
+                                <!-- Diagnostic Telemetry Metrics Grid -->
+                                <div class="row g-2 mt-3">
+                                    <div class="col-6">
+                                        <div class="p-2 rounded bg-dark border border-secondary">
+                                            <small class="text-muted d-block">Culprit Artery</small>
+                                            <strong class="text-danger small">{{ data.result.vessel_location }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="p-2 rounded bg-dark border border-secondary">
+                                            <small class="text-muted d-block">TIMI Perfusion Flow</small>
+                                            <strong class="text-info small">{{ data.result.timi_flow.split(' ')[0] }} {{ data.result.timi_flow.split(' ')[1] }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="p-2 rounded bg-dark border border-secondary">
+                                            <small class="text-muted d-block">Plaque Morphology</small>
+                                            <strong class="text-light small">Eccentric Atheroma</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="p-2 rounded bg-dark border border-secondary">
+                                            <small class="text-muted d-block">AI ViT Confidence</small>
+                                            <strong class="text-success small">{{ data.result.confidence }}% Score</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Alert Box based on severity -->
+                            <div class="alert alert-{{ data.result.badge_class }} bg-opacity-10 border border-{{ data.result.badge_class }} mt-3 mb-0 p-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas {% if data.result.severity_code in ['severe', 'critical'] %}fa-exclamation-triangle text-danger{% else %}fa-info-circle text-info{% endif %} fa-2x me-3"></i>
+                                    <div>
+                                        <strong class="d-block">{{ data.result.blockage_level }}</strong>
+                                        <span class="small">{{ data.result.recommendation }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- 2. MULTI-VESSEL ARTERIAL STENOSIS TABLE -->
+                <!-- ============================================== -->
+                <div class="card bg-dark border-secondary mb-4">
+                    <div class="card-header bg-black py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 text-light"><i class="fas fa-sitemap text-info me-2"></i>Multi-Vessel Coronary Artery Caliber Telemetry</h5>
+                        <span class="badge bg-secondary">All 5 Coronary Arterial Branches</span>
+                    </div>
+                    <div class="card-body p-0 table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle">
+                            <thead class="table-black border-bottom border-secondary text-uppercase small text-muted">
+                                <tr>
+                                    <th style="width: 32%;">Coronary Artery Branch</th>
+                                    <th style="width: 25%;">Stenosis (%) & Gauge</th>
+                                    <th style="width: 15%;">Severity</th>
+                                    <th style="width: 15%;">TIMI Perfusion</th>
+                                    <th style="width: 13%;">Clinical Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if data.result.multi_vessel_cases %}
+                                    {% for row in data.result.multi_vessel_cases %}
+                                        <tr class="{% if row.is_culprit %}table-active border-start border-danger border-3{% endif %}">
                                             <td>
-                                                <div class="progress" style="height: 25px;">
-                                                    <div class="progress-bar progress-bar-striped" 
-                                                         role="progressbar" 
-                                                         style="width: {{ data.result.confidence }}%;" 
-                                                         aria-valuenow="{{ data.result.confidence }}" 
-                                                         aria-valuemin="0" 
-                                                         aria-valuemax="100">
-                                                        {{ data.result.confidence }}%
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-heart text-{% if row.is_culprit %}danger{% else %}muted{% endif %} me-2"></i>
+                                                    <div>
+                                                        <strong class="text-light">{{ row.vessel }}</strong>
+                                                        {% if row.is_culprit %}
+                                                            <span class="badge bg-danger ms-2">Culprit Lesion</span>
+                                                        {% endif %}
                                                     </div>
                                                 </div>
                                             </td>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <strong class="text-light" style="width: 50px;">{{ row.stenosis_pct }}%</strong>
+                                                    <div class="progress flex-grow-1 bg-black" style="height: 8px;">
+                                                        <div class="progress-bar {% if row.stenosis_pct >= 70 %}bg-danger{% elif row.stenosis_pct >= 50 %}bg-warning{% else %}bg-info{% endif %}" 
+                                                             style="width: {{ row.stenosis_pct }}%;"></div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge {% if row.stenosis_pct >= 70 %}bg-danger{% elif row.stenosis_pct >= 50 %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
+                                                    {{ row.severity }}
+                                                </span>
+                                            </td>
+                                            <td><small class="text-muted">{{ row.timi_flow }}</small></td>
+                                            <td>
+                                                <span class="badge bg-dark border border-secondary">{{ row.status }}</span>
+                                            </td>
                                         </tr>
-                                        <tr>
-                                            <th>Recommendation</th>
-                                            <td>{{ data.result.recommendation }}</td>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-3 text-muted">No multi-vessel telemetry data available.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- 3. CARDIOLOGY PHARMACOTHERAPY (PRESCRIPTIONS) -->
+                <!-- ============================================== -->
+                <div class="card bg-dark border-secondary mb-4">
+                    <div class="card-header bg-black py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 text-light"><i class="fas fa-prescription text-danger me-2"></i>Recommended Cardiology Pharmacotherapy (Prescriptions)</h5>
+                        <span class="badge bg-info text-dark">AHA/ACC Guideline Directed</span>
+                    </div>
+                    <div class="card-body p-3">
+                        {% if data.result.prescriptions %}
+                            <div class="table-responsive">
+                                <table class="table prescription-table text-light mb-0">
+                                    <thead>
+                                        <tr class="text-muted small text-uppercase">
+                                            <th>Rx Medication</th>
+                                            <th>Dosage</th>
+                                            <th>Frequency & Timing</th>
+                                            <th>Clinical Indication</th>
                                         </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for rx in data.result.prescriptions %}
+                                            <tr>
+                                                <td><strong class="text-info">{{ rx.medication }}</strong></td>
+                                                <td><span class="badge bg-secondary fs-6">{{ rx.dosage }}</span></td>
+                                                <td><small>{{ rx.frequency }} ({{ rx.duration }})</small></td>
+                                                <td><small class="text-muted">{{ rx.indication }}</small></td>
+                                            </tr>
+                                        {% endfor %}
                                     </tbody>
                                 </table>
                             </div>
-                        </div>
-                    {% else %}
-                        <div class="alert alert-warning">
-                            No detailed analysis results available.
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
-            
-            <div class="row mt-4">
-                <div class="col-12">
-                    <div class="alert alert-info">
-                        <h5 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Next Steps</h5>
-                        <p>This analysis provides an AI-based assessment of coronary artery blockage based on the MRI image. Please follow these recommended steps:</p>
-                        <ol>
-                            <li>Download the detailed medical report for your records</li>
-                            <li>Share this report with your healthcare provider</li>
-                            <li>Discuss the findings and treatment options with a cardiologist</li>
-                            <li>Schedule follow-up appointments as recommended by your doctor</li>
-                        </ol>
-                        <p class="mb-0"><strong>Note:</strong> This analysis is meant to assist medical professionals and should not replace professional medical advice.</p>
+                        {% else %}
+                            <p class="text-muted mb-0">Standard preventive therapy advised. Consult attending cardiologist.</p>
+                        {% endif %}
                     </div>
                 </div>
-            </div>
-            
-            <div class="row mt-4">
-                <div class="col-12 d-flex justify-content-between">
-                    <a href="{{ url_for('home') }}" class="btn btn-secondary">
-                        <i class="fas fa-home me-1"></i> Back to Home
-                    </a>
-                    
-                    <div>
-                        <button onclick="printReport()" class="btn btn-info me-2">
-                            <i class="fas fa-print me-1"></i> Print
-                        </button>
-                        
-                        <a href="{{ url_for('download_report') }}" class="btn btn-primary">
-                            <i class="fas fa-file-pdf me-1"></i> Download Medical Report
+
+                <!-- ============================================== -->
+                <!-- 4. CLINICAL MANAGEMENT & LIFESTYLE ADVICE -->
+                <!-- ============================================== -->
+                <div class="card bg-dark border-secondary mb-4">
+                    <div class="card-header bg-black py-3">
+                        <h5 class="mb-0 text-light"><i class="fas fa-user-md text-info me-2"></i>Evidence-Based Clinical Advices & Lifestyle Protocols</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            {% if data.result.advices %}
+                                {% for advice in data.result.advices %}
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded bg-dark border border-secondary h-100 d-flex align-items-start gap-2">
+                                            <i class="fas fa-check-circle text-info mt-1"></i>
+                                            <span class="text-light small">{{ advice }}</span>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- 5. BOTTOM NAVIGATION & ACTION BAR -->
+                <!-- ============================================== -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 border-top border-secondary gap-3">
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('patient_form') }}" class="btn btn-outline-info">
+                            <i class="fas fa-plus-circle me-1"></i> Analyze Another Scan
+                        </a>
+                        <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-hospital me-1"></i> Hospital Locator
+                        </a>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('home') }}" class="btn btn-warning text-dark px-3">
+                            <i class="fas fa-ambulance me-1"></i> Find Nearest Cath Lab Hospital
+                        </a>
+                        <a href="{{ url_for('download_report') }}" class="btn btn-danger px-4 shadow">
+                            <i class="fas fa-download me-2"></i> Download Official Medical Report (PDF)
                         </a>
                     </div>
                 </div>

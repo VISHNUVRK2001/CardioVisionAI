@@ -1,0 +1,106 @@
+
+# CardioVision AI - Data Management Guide
+
+## Data Storage Overview
+
+### File Locations
+- `/data/`: Core data files
+- `/uploads/`: MRI image uploads
+- `/reports/`: Generated PDF reports
+- `/model/`: AI model files
+
+### Key Data Files
+1. users.json
+   - User authentication data
+   - Password hashing using Werkzeug
+   - Regular backups recommended
+
+2. patient_records.xlsx
+   - Primary patient database
+   - Contains medical records
+   - Links to MRI images and reports
+
+3. admin_tracking.xlsx
+   - System activity logs
+   - User actions tracking
+   - Security monitoring
+
+## Backup Procedures
+
+### Manual Backup
+1. Copy data directory:
+   ```bash
+   cp -r data/ data_backup_$(date +%Y%m%d)
+   ```
+
+2. Export Excel files:
+   ```python
+   import pandas as pd
+   
+   # Backup patient records
+   df = pd.read_excel('data/patient_records.xlsx')
+   df.to_excel(f'backup/patient_records_{datetime.now().strftime("%Y%m%d")}.xlsx')
+   ```
+
+### Recovery Procedures
+1. Restore from backup:
+   ```bash
+   cp -r data_backup_[date]/* data/
+   ```
+
+2. Verify data integrity:
+   ```python
+   from excel_utils import get_patient_records
+   records = get_patient_records()
+   print(f"Recovered {len(records)} records")
+   ```
+
+## Security Considerations
+
+### Access Control
+- Implement role-based access
+- Regular password updates
+- Monitor access logs
+- Validate file permissions
+
+### Data Protection
+- Regular integrity checks
+- Encrypted storage when possible
+- Secure file operations
+- Access logging
+
+## Maintenance Schedule
+
+### Daily Tasks
+- Check log files
+- Verify file permissions
+- Monitor disk space
+- Backup critical data
+
+### Weekly Tasks
+- Archive old reports
+- Clean temporary files
+- Validate data integrity
+- Update access logs
+
+### Monthly Tasks
+- Full system backup
+- Review access patterns
+- Update documentation
+- Performance optimization
+
+## Emergency Procedures
+
+### Data Corruption
+1. Stop the application
+2. Restore from backup
+3. Verify data integrity
+4. Resume operations
+5. Document incident
+
+### System Recovery
+1. Check file permissions
+2. Restore corrupted files
+3. Validate all data
+4. Test functionality
+5. Resume operations

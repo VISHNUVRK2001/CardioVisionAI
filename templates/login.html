@@ -1,50 +1,126 @@
 {% extends 'layout.html' %}
 
-{% block title %}CardioVision.AI - Login{% endblock %}
+{% block title %}CardioVision.AI - Physician & Clinical Login{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="auth-container">
-            <div class="logo-container">
-                <div class="logo-text">
-                    <i class="fas fa-heartbeat text-danger me-2"></i>CardioVision.AI
+<div class="modern-auth-wrapper">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
+        <div class="modern-auth-card">
+            <!-- Header with Bold White Logo -->
+            <div class="text-center mb-4">
+                <div class="auth-brand-logo mb-1">
+                    <i class="fas fa-heartbeat text-danger me-2"></i>
+                    <span class="text-white fw-bold">CardioVision</span><span class="text-danger fw-bold">.AI</span>
                 </div>
-                <p class="text-muted">Angiogram Blockage Detection System</p>
+                <p class="text-muted small mb-0">Angiogram Telemetry & Clinical Decision Platform</p>
             </div>
-            
-            <form method="POST" action="{{ url_for('login') }}">
-                <div class="mb-4">
-                    <label for="email" class="form-label">
-                        <i class="fas fa-envelope text-info"></i> Email address
+
+            <!-- Quick Demo Fill Badge -->
+            <div class="demo-account-pill mb-4" id="btn-fill-demo" title="Click to auto-fill verified cardiologist credentials">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-user-md text-info"></i>
+                        <div>
+                            <div class="small text-light fw-bold">Physician Demo Account</div>
+                            <div class="text-muted font-monospace" style="font-size: 0.75rem;">doctor@hospital.org / password123</div>
+                        </div>
+                    </div>
+                    <span class="badge bg-info text-dark small"><i class="fas fa-bolt me-1"></i> Quick Fill</span>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}" class="needs-validation" novalidate>
+                <!-- Email Input -->
+                <div class="mb-3">
+                    <label for="email" class="form-label text-light small fw-semibold">
+                        <i class="fas fa-envelope text-info me-1"></i> Physician Email Address
                     </label>
                     <div class="input-group">
-                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-envelope text-info"></i></span>
-                        <input type="email" class="form-control auth-form-input border-start-0" id="email" name="email" required autofocus placeholder="Enter your email">
+                        <span class="input-group-text auth-input-icon"><i class="fas fa-at"></i></span>
+                        <input type="email" class="form-control auth-form-input-modern" id="email" name="email" required autofocus placeholder="name@hospital.org">
                     </div>
                 </div>
-                
+
+                <!-- Password Input -->
                 <div class="mb-4">
-                    <label for="password" class="form-label">
-                        <i class="fas fa-lock text-info"></i> Password
-                    </label>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="password" class="form-label text-light small fw-semibold mb-0">
+                            <i class="fas fa-lock text-info me-1"></i> Password
+                        </label>
+                    </div>
                     <div class="input-group">
-                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-lock text-info"></i></span>
-                        <input type="password" class="form-control auth-form-input border-start-0" id="password" name="password" required placeholder="Enter your password">
+                        <span class="input-group-text auth-input-icon"><i class="fas fa-key"></i></span>
+                        <input type="password" class="form-control auth-form-input-modern" id="password" name="password" required placeholder="Enter password">
+                        <button class="btn auth-password-toggle-btn" type="button" id="btn-toggle-password" title="Show / Hide Password">
+                            <i class="fas fa-eye" id="toggle-pwd-icon"></i>
+                        </button>
                     </div>
                 </div>
-                
+
+                <!-- Submit Button -->
                 <div class="d-grid gap-2 mt-4">
-                    <button type="submit" class="btn btn-info auth-button">
-                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    <button type="submit" class="btn btn-danger btn-lg shadow" id="btn-login-submit">
+                        <i class="fas fa-sign-in-alt me-2"></i> Enter Clinical Portal
                     </button>
                 </div>
             </form>
-            
-            <div class="mt-3 text-center">
-                <p>Don't have an account? <a href="{{ url_for('register') }}">Register now</a></p>
+
+            <!-- Footer Links -->
+            <div class="mt-4 pt-3 border-top border-secondary text-center">
+                <p class="text-muted small mb-2">
+                    Need a medical staff account? <a href="{{ url_for('register') }}" class="text-info fw-semibold text-decoration-none">Register here</a>
+                </p>
+                <a href="{{ url_for('index') }}" class="text-muted small text-decoration-none">
+                    <i class="fas fa-arrow-left me-1"></i> Return to Homepage
+                </a>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 1-Click Demo Credentials Quick-Fill
+    const fillBtn = document.getElementById('btn-fill-demo');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+
+    if (fillBtn && emailInput && passwordInput) {
+        fillBtn.addEventListener('click', function() {
+            emailInput.value = 'doctor@hospital.org';
+            passwordInput.value = 'password123';
+            
+            // Visual feedback glow
+            emailInput.classList.add('border-info');
+            passwordInput.classList.add('border-info');
+            
+            fillBtn.style.background = 'rgba(56, 189, 248, 0.25)';
+            setTimeout(() => {
+                fillBtn.style.background = '';
+            }, 500);
+        });
+    }
+
+    // Toggle Password Visibility
+    const toggleBtn = document.getElementById('btn-toggle-password');
+    const pwdIcon = document.getElementById('toggle-pwd-icon');
+    if (toggleBtn && passwordInput && pwdIcon) {
+        toggleBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                pwdIcon.classList.remove('fa-eye');
+                pwdIcon.classList.add('fa-eye-slash', 'text-info');
+            } else {
+                passwordInput.type = 'password';
+                pwdIcon.classList.remove('fa-eye-slash', 'text-info');
+                pwdIcon.classList.add('fa-eye');
+            }
+        });
+    }
+});
+</script>
 {% endblock %}

@@ -1,0 +1,146 @@
+
+# CardioVision AI - Internal Operations Guide
+
+## File System Structure
+
+### Data Files Location
+- All data files are stored in the `/data` directory:
+  - `users.json`: User authentication data
+  - `patient_records.xlsx`: Patient medical records
+  - `admin_tracking.xlsx`: System activity logs
+
+### Reports and Uploads
+- Generated reports: `/reports` directory
+- Uploaded MRI images: `/uploads` directory
+- AI model: `/model/best.pt`
+
+## Accessing Core Data Files
+
+### User Authentication (users.json)
+1. Location: `/data/users.json`
+2. Format: JSON array of user objects
+3. User object structure:
+   ```json
+   {
+     "id": "uuid-string",
+     "email": "user@example.com",
+     "password": "hashed-password-string"
+   }
+   ```
+4. Password format: Scrypt hashed using Werkzeug security
+
+### Patient Records (patient_records.xlsx)
+1. Location: `/data/patient_records.xlsx`
+2. Access method:
+   ```python
+   import pandas as pd
+   records = pd.read_excel('data/patient_records.xlsx')
+   ```
+3. Columns:
+   - id: Unique patient identifier
+   - name: Patient name
+   - age: Patient age
+   - gender: Patient gender
+   - address: Patient address
+   - mobile: Contact number
+   - email: Patient email
+   - doctor: Assigned doctor
+   - notes: Additional notes
+   - mri_image_path: Path to uploaded MRI image
+   - analysis_result: AI analysis output
+   - report_path: Generated report path
+   - date_created: Record creation timestamp
+
+### Admin Tracking (admin_tracking.xlsx)
+1. Location: `/data/admin_tracking.xlsx`
+2. Purpose: System activity monitoring
+3. Columns:
+   - id: Log entry ID
+   - user_email: Actor's email
+   - action: Performed action
+   - patient_id: Related patient (if applicable)
+   - timestamp: Action timestamp
+   - ip_address: User's IP
+   - system_info: System details
+   - status: Action status (success/error)
+
+## Managing Data Files
+
+### User Management
+1. Adding new users:
+   ```python
+   from auth import register_user
+   user_id = register_user(email, password)
+   ```
+
+2. Validating users:
+   ```python
+   from auth import validate_login
+   is_valid = validate_login(email, password)
+   ```
+
+### Patient Records Management
+1. Adding new patient:
+   ```python
+   from excel_utils import save_patient_data
+   patient_id = save_patient_data(patient_data_dict)
+   ```
+
+2. Retrieving records:
+   ```python
+   from excel_utils import get_patient_records, get_patient_by_id
+   all_records = get_patient_records()
+   specific_patient = get_patient_by_id(patient_id)
+   ```
+
+### Activity Logging
+1. Logging actions:
+   ```python
+   from excel_utils import log_user_action
+   log_user_action(user_email, action, patient_id, status)
+   ```
+
+2. Retrieving logs:
+   ```python
+   from excel_utils import get_admin_logs
+   logs = get_admin_logs(start_date, end_date, user_email, action_type)
+   ```
+
+## File Access Security
+
+### Best Practices
+1. Always use provided utility functions instead of direct file access
+2. Implement proper error handling for file operations
+3. Validate data before writing to files
+4. Regular backup of data files
+5. Monitor file sizes and implement cleanup procedures
+
+### Error Handling
+```python
+try:
+    records = get_patient_records()
+except Exception as e:
+    logger.error(f"Error accessing patient records: {e}")
+    # Implement appropriate fallback
+```
+
+## Maintenance Tasks
+
+### Regular Maintenance
+1. Backup data files periodically
+2. Archive old reports and uploads
+3. Check file permissions
+4. Monitor disk space usage
+5. Validate data integrity
+
+### Troubleshooting
+1. Check file permissions if access denied
+2. Verify file paths in configuration
+3. Monitor log files for errors
+4. Ensure proper file format maintenance
+5. Regular validation of data integrity
+
+## Additional Resources
+- Project documentation: `/docs/PROJECT_MANUAL.md`
+- Technical details: `/docs/project_documentation.md`
+- Libraries guide: `/docs/LIBRARIES_AND_TOOLS.md`

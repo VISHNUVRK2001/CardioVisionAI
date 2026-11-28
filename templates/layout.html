@@ -23,50 +23,91 @@
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="{{ url_for('home') if session.get('user_id') else url_for('login') }}">
-                <i class="fas fa-heartbeat text-danger me-2"></i>CardioVision.AI
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-clinical fixed-top">
+        <div class="container-fluid px-lg-4">
+            <a class="navbar-brand navbar-brand-logo" href="{{ url_for('home') if session.get('user_id') else url_for('index') }}">
+                <i class="fas fa-heartbeat text-danger me-2 fs-4"></i>
+                <span class="text-white">CardioVision</span><span class="text-danger">.AI</span>
             </a>
             
-            {% if session.get('user_id') %}
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.path == url_for('home') %}active{% endif %}" 
-                           href="{{ url_for('home') }}">
-                            <i class="fas fa-map-marker-alt me-1"></i> Hospital Locator
+                {% if session.get('user_id') %}
+                    <!-- Authenticated Navigation Links -->
+                    <ul class="navbar-nav me-auto ms-lg-3">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-clinical {% if request.path == url_for('home') %}active{% endif %}" 
+                               href="{{ url_for('home') }}">
+                                <i class="fas fa-map-marker-alt text-danger me-1"></i> Hospital Locator
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-clinical {% if request.path == url_for('patient_form') %}active{% endif %}" 
+                               href="{{ url_for('patient_form') }}">
+                                <i class="fas fa-microscope text-info me-1"></i> New Analysis
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-clinical {% if request.path == url_for('patient_records') %}active{% endif %}" 
+                               href="{{ url_for('patient_records') }}">
+                                <i class="fas fa-clipboard-list text-primary me-1"></i> Patient Records
+                            </a>
+                        </li>
+                        {% if session.get('user_email', '').endswith('@admin.com') %}
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-clinical {% if request.path == url_for('admin_activity_logs') %}active{% endif %}" 
+                               href="{{ url_for('admin_activity_logs') }}">
+                                <i class="fas fa-shield-alt text-warning me-1"></i> Admin Audit Logs
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                    
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="badge bg-dark border border-secondary text-light px-3 py-2 d-none d-md-inline-flex align-items-center">
+                            <i class="fas fa-user-md text-info me-2"></i> {{ session.get('user_email') }}
+                        </span>
+                        <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm px-3">
+                            <i class="fas fa-sign-out-alt me-1"></i> Logout
                         </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.path == url_for('patient_form') %}active{% endif %}" 
-                           href="{{ url_for('patient_form') }}">
-                            <i class="fas fa-user-plus me-1"></i> New Analysis
+                    </div>
+                {% else %}
+                    <!-- Public Visitor Navigation Links -->
+                    <ul class="navbar-nav me-auto ms-lg-3">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-clinical {% if request.path == url_for('index') %}active{% endif %}" 
+                               href="{{ url_for('index') }}">
+                                <i class="fas fa-home me-1"></i> Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-clinical {% if request.path == url_for('features') %}active{% endif %}" 
+                               href="{{ url_for('features') }}">
+                                <i class="fas fa-cogs text-info me-1"></i> Features
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-clinical {% if request.path == url_for('welcome') %}active{% endif %}" 
+                               href="{{ url_for('welcome') }}">
+                                <i class="fas fa-book-medical text-primary me-1"></i> Clinical Guide
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-info btn-sm px-3">
+                            <i class="fas fa-sign-in-alt me-1"></i> Physician Login
                         </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.path == url_for('patient_records') %}active{% endif %}" 
-                           href="{{ url_for('patient_records') }}">
-                            <i class="fas fa-clipboard-list me-1"></i> Patient Records
+                        <a href="{{ url_for('register') }}" class="btn btn-danger btn-sm px-3 shadow">
+                            <i class="fas fa-user-plus me-1"></i> Register
                         </a>
-                    </li>
-                </ul>
-                
-                <div class="d-flex">
-                    <span class="navbar-text me-3">
-                        <i class="fas fa-user me-1"></i> {{ session.get('user_email') }}
-                    </span>
-                    <button class="btn btn-outline-light btn-sm" onclick="confirmLogout()">
-                        <i class="fas fa-sign-out-alt me-1"></i> Logout
-                    </button>
-                </div>
+                    </div>
+                {% endif %}
             </div>
-            {% endif %}
         </div>
     </nav>
     
@@ -90,10 +131,15 @@
     </div>
     
     <!-- Footer -->
-    <footer class="footer bg-dark text-light py-3 mt-auto">
+    <footer class="footer bg-dark text-light py-4 mt-auto border-top border-secondary">
         <div class="container text-center">
-            <p class="mb-1">CardioVision.AI - Angiogram Blockage Detection System</p>
-            <p class="mb-0 text-muted">&copy; 2025 All Rights Reserved</p>
+            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+                <i class="fas fa-heartbeat text-danger"></i>
+                <span class="text-white fw-bold">CardioVision.AI</span>
+                <span class="badge bg-danger text-uppercase px-2" style="font-size: 0.65rem;">Clinical Platform</span>
+            </div>
+            <p class="text-muted small mb-1">Automated Coronary Angiogram & Multi-Vessel Stenosis Telemetry System</p>
+            <p class="text-muted small mb-0" style="font-size: 0.72rem;">&copy; 2025-2026 CardioVision AI &bull; Interventional Cardiology Decision Support &bull; Final Year Project</p>
         </div>
     </footer>
     
